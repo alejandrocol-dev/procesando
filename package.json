@@ -1,0 +1,9 @@
+{
+  "name": "procesando",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tests/arch32.test.js && node tests/plano.test.js && node tests/numeros.test.js && node tests/booleano.test.js && node tests/ias.test.js && node tests/cache.test.js",
+    "dev": "python -m http.server 8000"
+  }
+}

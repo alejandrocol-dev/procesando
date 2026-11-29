@@ -1,0 +1,172 @@
+/* Variante «Tinta a color»: el mismo libro, impreso con una tinta más por tramo, como una impresión
+   de varios colores en papel mate. Lo que se toca y lo que avanza sigue en azul y los rótulos en rojo;
+   el color nuevo va en las piezas secundarias, y siempre dice algo: a qué tramo pertenece cada cosa.
+     Tramo 1 · La información ........ azul, un punto más intenso que el de lo que se toca
+     Tramo 2 · El programa almacenado . mostaza
+     Tramo 3 · Adentro de la CPU ...... verde
+     Tramo 4 · Alrededor de la CPU .... magenta
+   El hero arranca en el tramo 1, así que su antetítulo va en ese mismo azul: la primera pantalla queda en una sola tinta.
+   La predeterminada es «Tinta a color, neutro» (data-estilo='color-neutro'), definida más abajo.
+   Cada pieza marca su tramo con data-tramo (secciones del recorrido, la escala, la vitrina, el índice
+   y el <body> de las páginas de TP, lección y plano); acá cada tramo define --t (su tinta),
+   --t-suave (la misma tinta rebajada con papel) y --t-tinta (el texto que va encima de la tinta llena). */
+
+:root[data-estilo|='color'] {
+  --tono-1: #2445b5; --tono-1-suave: #dde4f7;
+  --tono-2: #9a6900; --tono-2-suave: #f2e5c6;
+  --tono-3: #1f7a5c; --tono-3-suave: #d9ebe1;
+  --tono-4: #c42a5f; --tono-4-suave: #f5dde3;
+  --t-tinta: #fbf9f4;
+  --t: var(--acento); --t-suave: var(--acento-suave);
+}
+:root[data-estilo|='color'][data-tema='oscuro'] {
+  --tono-1: #87a1fa; --tono-1-suave: #1f2747;
+  --tono-2: #e3b54c; --tono-2-suave: #352a12;
+  --tono-3: #66c79e; --tono-3-suave: #15302a;
+  --tono-4: #f27aa3; --tono-4-suave: #3a1b27;
+  --t-tinta: #161513;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-estilo|='color']:not([data-tema='claro']) {
+    --tono-1: #87a1fa; --tono-1-suave: #1f2747;
+    --tono-2: #e3b54c; --tono-2-suave: #352a12;
+    --tono-3: #66c79e; --tono-3-suave: #15302a;
+    --tono-4: #f27aa3; --tono-4-suave: #3a1b27;
+    --t-tinta: #161513;
+  }
+}
+:where(:root[data-estilo|='color']) [data-tramo='informacion'] { --t: var(--tono-1); --t-suave: var(--tono-1-suave); }
+:where(:root[data-estilo|='color']) [data-tramo='programa'] { --t: var(--tono-2); --t-suave: var(--tono-2-suave); }
+:where(:root[data-estilo|='color']) [data-tramo='cpu'] { --t: var(--tono-3); --t-suave: var(--tono-3-suave); }
+:where(:root[data-estilo|='color']) [data-tramo='sistema'] { --t: var(--tono-4); --t-suave: var(--tono-4-suave); }
+
+/* «Tinta a color, neutro» (data-estilo='color-neutro', la predeterminada): el papel oscuro más negro, sin el tono sepia ni los naranjas.
+   Papel blanco y grises neutros; los rótulos pasan del cobre a un rojo de lápiz y el plano toma el mismo gris
+   (los colores de sus cables no cambian). Las cuatro tintas de los tramos y el azul de lo que se toca quedan igual. */
+:root[data-estilo='color-neutro'] {
+  --fondo: #f4f4f3; --fondo-2: #ebebea; --vidrio: #f4f4f3; --superficie: #fbfbfa;
+  --superficie-2: #efefee; --superficie-3: #e4e4e2; --tinta: #131314; --tinta-2: #3c3d40;
+  --tinta-3: #6b6c71; --borde: #d9d9db; --borde-fuerte: #b6b7bb; --regla: #131314;
+  --cobre: #c3283a; --cobre-suave: #f8dfe2; --mal: #b3202f; --mal-suave: #f8dfe1;
+  --t-tinta: #fbfbfa; --acento-tinta: #fbfbfa; --p-fondo: #0b0b0c; --p-bloque: #1b1b1e; --p-bloque-2: #232327;
+  --p-borde: #37373d; --p-texto: #ececee; --p-texto-2: #b3b4ba; --p-texto-3: #7f8087;
+}
+:root[data-estilo='color-neutro'][data-tema='oscuro'] {
+  --fondo: #0e0e10; --fondo-2: #0a0a0b; --vidrio: #0e0e10; --superficie: #161618;
+  --superficie-2: #1c1c1f; --superficie-3: #252528; --tinta: #ececee; --tinta-2: #b9bac0;
+  --tinta-3: #86878e; --borde: #28282c; --borde-fuerte: #3b3b41; --regla: #55565c;
+  --cobre: #f2707c; --cobre-suave: #3a1a20; --mal: #f2707c; --mal-suave: #3a1a20;
+  --t-tinta: #0e0e10; --acento-tinta: #121830; --p-fondo: #0b0b0c; --p-bloque: #1b1b1e; --p-bloque-2: #232327;
+  --p-borde: #37373d; --p-texto: #ececee; --p-texto-2: #b3b4ba; --p-texto-3: #7f8087;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-estilo='color-neutro']:not([data-tema='claro']) {
+    --fondo: #0e0e10; --fondo-2: #0a0a0b; --vidrio: #0e0e10; --superficie: #161618;
+    --superficie-2: #1c1c1f; --superficie-3: #252528; --tinta: #ececee; --tinta-2: #b9bac0;
+    --tinta-3: #86878e; --borde: #28282c; --borde-fuerte: #3b3b41; --regla: #55565c;
+    --cobre: #f2707c; --cobre-suave: #3a1a20; --mal: #f2707c; --mal-suave: #3a1a20;
+    --t-tinta: #0e0e10; --acento-tinta: #121830; --p-fondo: #0b0b0c; --p-bloque: #1b1b1e; --p-bloque-2: #232327;
+    --p-borde: #37373d; --p-texto: #ececee; --p-texto-2: #b3b4ba; --p-texto-3: #7f8087;
+  }
+}
+
+/* ——— Barra: en las páginas de un tramo, la pista del borde toma su tinta ——— */
+:where(:root[data-estilo|='color']) body[data-tramo] .barra::after { background: var(--t); }
+
+/* ——— Hero ——— */
+:where(:root[data-estilo|='color']) .ini-bit { color: var(--tono-1); }
+:where(:root[data-estilo|='color']) .boton.ini-plano .icono { color: var(--tono-3); }
+/* La escala: cada nivel con la tinta de su tramo; el que te toca, lleno. */
+:where(:root[data-estilo|='color']) .ini-escala-nodo { border-color: color-mix(in srgb, var(--t) 45%, var(--borde-fuerte)); background: var(--t-suave); color: var(--t); }
+:where(:root[data-estilo|='color']) .ini-escala a:hover .ini-escala-nodo { border-color: var(--t); }
+:where(:root[data-estilo|='color']) .ini-escala li[data-estado='empezada'] .ini-escala-nodo { border-color: var(--t); color: var(--t); }
+:where(:root[data-estilo|='color']) .ini-escala li[data-estado='completa'] .ini-escala-nodo { border-color: var(--t); background: var(--t); color: var(--t-tinta); }
+:where(:root[data-estilo|='color']) .ini-escala li[data-estado='aqui'] .ini-escala-nodo { border-color: var(--t); background: var(--t); color: var(--t-tinta); box-shadow: 0 0 0 3px var(--fondo), 0 0 0 4px var(--t); }
+:where(:root[data-estilo|='color']) .ini-escala li[data-estado='aqui'] .ini-escala-nombre { color: var(--t); }
+:where(:root[data-estilo|='color']) .ini-escala-tp { color: color-mix(in srgb, var(--t) 70%, var(--tinta-3)); }
+
+/* ——— Vitrina: cada gráfico se dibuja con la tinta de su tramo ——— */
+:where(:root[data-estilo|='color']) .vitrina-capa { --acento: var(--t); --acento-fuerte: var(--t); --acento-suave: var(--t-suave); --acento-tinta: var(--t-tinta); }
+:where(:root[data-estilo|='color']) .vitrina-barra::after { background: var(--t); }
+:where(:root[data-estilo|='color']) .vitrina-segmento-tp { color: color-mix(in srgb, var(--t) 75%, var(--tinta-3)); }
+:where(:root[data-estilo|='color']) .vitrina-segmento.actual .vitrina-segmento-tp { color: var(--t); }
+:where(:root[data-estilo|='color']) .vitrina-tp { color: var(--t); }
+:where(:root[data-estilo|='color']) .vitrina-led { background: var(--t); }
+:where(:root[data-estilo|='color']) .vitrina-cta { border-color: color-mix(in srgb, var(--t) 50%, var(--borde-fuerte)); background: color-mix(in srgb, var(--t) 10%, transparent); color: var(--t); }
+:where(:root[data-estilo|='color']) .vitrina-cta:hover { border-color: var(--t); background: color-mix(in srgb, var(--t) 18%, transparent); }
+
+/* ——— Recorrido: el sello, el rótulo, los números y las vías de cada tramo, en su tinta ——— */
+:where(:root[data-estilo|='color']) .tramo-cabeza, :where(:root[data-estilo|='color']) .tramo-cabeza[data-estado='completa'] { --tono: var(--t); }
+:where(:root[data-estilo|='color']) .tramo-sello { background: var(--t-suave); box-shadow: inset 0 0 0 3px var(--t-suave), inset 0 0 0 4px color-mix(in srgb, var(--t) 35%, transparent); }
+:where(:root[data-estilo|='color']) .tramo-cabeza[data-estado='completa'] .tramo-sello { background: var(--t); box-shadow: inset 0 0 0 3px var(--t), inset 0 0 0 4px color-mix(in srgb, var(--t-tinta) 45%, transparent); color: var(--t-tinta); }
+:where(:root[data-estilo|='color']) .tramo-pips i[data-estado='empezada'] { border-color: var(--t); background: linear-gradient(90deg, var(--t) 50%, transparent 50%); }
+:where(:root[data-estilo|='color']) .tramo-pips i[data-estado='completa'] { border-color: var(--t); background: var(--t); }
+:where(:root[data-estilo|='color']) .tps::before { background: color-mix(in srgb, var(--t) 45%, var(--borde)); }
+:where(:root[data-estilo|='color']) .tp-via { border-color: color-mix(in srgb, var(--t) 60%, var(--borde-fuerte)); }
+:where(:root[data-estilo|='color']) .tp-fila[data-estado='empezada'] .tp-via { border-color: var(--t); background: linear-gradient(90deg, var(--t) 50%, var(--fondo) 50%); }
+:where(:root[data-estilo|='color']) .tp-fila[data-estado='completa'] .tp-via { border-color: var(--t); background: var(--t); }
+:where(:root[data-estilo|='color']) .tp-numero { color: color-mix(in srgb, var(--t) 55%, var(--fondo)); }
+:where(:root[data-estilo|='color']) .tp-numero small { color: var(--t); }
+:where(:root[data-estilo|='color']) .tp-fila[data-estado='empezada'] .tp-numero, :where(:root[data-estilo|='color']) .tp-fila[data-estado='completa'] .tp-numero { color: var(--t); }
+:where(:root[data-estilo|='color']) .tp:hover .tp-numero, :where(:root[data-estilo|='color']) .tp:focus-visible .tp-numero { color: var(--tinta); }
+:where(:root[data-estilo|='color']) .tp:hover .tp-titulo { color: var(--t); }
+:where(:root[data-estilo|='color']) .tp-segmentos i { background: color-mix(in srgb, var(--t) 22%, var(--borde)); }
+:where(:root[data-estilo|='color']) .tp-segmentos i.si { background: var(--t); }
+:where(:root[data-estilo|='color']) .tp-lecciones a:hover { border-color: var(--t); }
+:where(:root[data-estilo|='color']) .tp-lecciones .marca-vista.si { border-color: var(--t); background: var(--t); }
+
+/* ——— Cómo se estudia acá: cada paso con su tinta, en paneles mates ——— */
+:where(:root[data-estilo|='color']) .ini-paso:nth-child(1) { --t: var(--tono-2); --t-suave: var(--tono-2-suave); }
+:where(:root[data-estilo|='color']) .ini-paso:nth-child(2) { --t: var(--tono-1); --t-suave: var(--tono-1-suave); }
+:where(:root[data-estilo|='color']) .ini-paso:nth-child(3) { --t: var(--tono-3); --t-suave: var(--tono-3-suave); }
+:where(:root[data-estilo|='color']) .ini-paso { border-top-color: var(--t); }
+:where(:root[data-estilo|='color']) .ini-paso h3 small { color: var(--t); }
+:where(:root[data-estilo|='color']) .ini-fig { border-color: color-mix(in srgb, var(--t) 30%, transparent); background: var(--t-suave); }
+:where(:root[data-estilo|='color']) .ini-fig-hoja b { color: var(--t); }
+:where(:root[data-estilo|='color']) .ini-fig-hoja i { background: color-mix(in srgb, var(--t) 30%, var(--borde-fuerte)); }
+:where(:root[data-estilo|='color']) .ini-fig-hoja i.ini-fig-larga { background: var(--tinta); }
+:where(:root[data-estilo|='color']) .ini-fig-hoja i.ini-fig-clave { background: var(--t); }
+:where(:root[data-estilo|='color']) .ini-fig-bit { border-color: color-mix(in srgb, var(--t) 40%, var(--borde-fuerte)); }
+:where(:root[data-estilo|='color']) .ini-fig-bit[aria-pressed='true'] { border-color: var(--t); background: var(--t); color: var(--t-tinta); }
+:where(:root[data-estilo|='color']) .ini-fig-decimal { color: var(--t); }
+:where(:root[data-estilo|='color']) .ini-fig-test em { background: color-mix(in srgb, var(--t) 18%, transparent); color: var(--t); }
+
+/* ——— Material compartido: cada casilla con una tinta ——— */
+:where(:root[data-estilo|='color']) .ini-material-caja:nth-child(1) { --t: var(--tono-1); }
+:where(:root[data-estilo|='color']) .ini-material-caja:nth-child(2) { --t: var(--tono-2); }
+:where(:root[data-estilo|='color']) .ini-material-caja:nth-child(3) { --t: var(--tono-3); }
+:where(:root[data-estilo|='color']) .ini-material-caja { border-top-color: var(--t); }
+:where(:root[data-estilo|='color']) .ini-material-caja h3 .icono { stroke: var(--t); }
+:where(:root[data-estilo|='color']) .ini-material-vacio { border-color: color-mix(in srgb, var(--t) 40%, var(--borde-fuerte)); }
+
+/* ——— Índice ——— */
+:where(:root[data-estilo|='color']) .indice-tramo-titulo { border-bottom-color: color-mix(in srgb, var(--t) 40%, var(--borde)); }
+:where(:root[data-estilo|='color']) .indice-tramo-titulo span { color: var(--t); }
+:where(:root[data-estilo|='color']) .indice-tp, :where(:root[data-estilo|='color']) .indice-tp.completa { color: var(--t); }
+:where(:root[data-estilo|='color']) .mini-tramo-numero { color: var(--t); }
+:where(:root[data-estilo|='color']) .mini-tp::before { background: conic-gradient(var(--t) calc(var(--p, 0) * 1%), var(--borde-fuerte) 0); }
+:where(:root[data-estilo|='color']) .mini-tp.completa { color: var(--t); }
+:where(:root[data-estilo|='color']) .mini-tp[aria-current] { background: var(--t); color: var(--t-tinta) !important; }
+
+/* ——— Páginas de TP y lecciones: los adornos toman la tinta del tramo ——— */
+:where(:root[data-estilo|='color']) .migas .migas-tp { background: var(--t); color: var(--t-tinta); }
+:where(:root[data-estilo|='color']) .migas-tramo { color: var(--t); }
+:where(:root[data-estilo|='color']) .migas-tramo::before { background: var(--t); }
+:where(:root[data-estilo|='color']) .leccion-seccion > h2::before { color: var(--t); }
+:where(:root[data-estilo|='color']) .leccion-objetivos::before { background: var(--t); }
+:where(:root[data-estilo|='color']) .leccion-objetivos > p { color: var(--t); }
+:where(:root[data-estilo|='color']) .leccion-objetivos li::marker { color: var(--t); }
+:where(:root[data-estilo|='color']) .riel a.activa::before { background: var(--t); }
+:where(:root[data-estilo|='color']) .widget-titulo::before { background: var(--t); }
+:where(:root[data-estilo|='color']) .comprobar > h2::before { background: var(--t); color: var(--t-tinta); }
+:where(:root[data-estilo|='color']) .comprobar-texto::before { color: var(--t); }
+:where(:root[data-estilo|='color']) .unidad-numero { color: var(--t); }
+:where(:root[data-estilo|='color']) .unidad-cabeza .antetitulo { color: var(--t); }
+:where(:root[data-estilo|='color']) .lista-objetivos li::marker { color: var(--t); }
+:where(:root[data-estilo|='color']) .leccion-tarjeta-numero { color: color-mix(in srgb, var(--t) 55%, var(--fondo)); }
+:where(:root[data-estilo|='color']) .leccion-tarjeta.vista .leccion-tarjeta-numero { color: var(--t); }
+:where(:root[data-estilo|='color']) .leccion-tarjeta:hover { border-color: color-mix(in srgb, var(--t) 55%, var(--borde-fuerte)); }
+
+/* ——— Plano: la configuración, con la tinta del tramo 3 ——— */
+:where(:root[data-estilo|='color']) .lab-config-rotulo span { background: var(--t); color: var(--t-tinta); }
+:where(:root[data-estilo|='color']) .lab-guia li::before { border-color: color-mix(in srgb, var(--t) 45%, transparent); background: var(--t-suave); color: var(--t); }

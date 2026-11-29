@@ -1,0 +1,182 @@
+/* Piezas de la portada (src/vistas/portada-piezas.js), compartidas con la propuesta B:
+   el texto del hero con el bit que se voltea, la tarjeta para seguir, la escala de la materia
+   y «Cómo se estudia acá». Prefijo ini-. */
+
+.ini-texto { position: relative; z-index: 1; min-width: 0; }
+/* La portada se abre más que la vista: si algo sobresale, se recorta en el borde, sin barra horizontal. */
+#principal:has(.ini-escenario) { overflow-x: clip; }
+.ini-texto > * { animation: ini-entrar 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 80ms); }
+@keyframes ini-entrar { from { opacity: 0; transform: translateY(18px); } }
+
+.ini-titulo { margin: 0 0 clamp(1.1rem, 3.2vh, 1.9rem); font-size: clamp(2.5rem, min(5.4vw, 7.3vh), 5rem); line-height: 0.98; letter-spacing: -0.022em; word-spacing: 0; }
+.ini-linea { display: block; }
+/* La segunda línea del título, en cursiva azul. */
+.ini-acento {
+  padding-bottom: 0.06em;
+  color: var(--acento);
+  font-style: italic;
+  font-weight: 400;
+}
+/* La tecla de un bit al lado de la palabra: pasa de 0 a 1 y vuelve. */
+.ini-bit {
+  position: relative; display: inline-block; overflow: hidden; width: 1.28em; height: 1.6em; margin-left: 0.32em; vertical-align: 0.42em;
+  border: 1.5px solid currentColor; border-radius: 0.14em;
+  background: transparent; color: var(--acento);
+  font: 700 0.44em/1.6 var(--mono); letter-spacing: 0; text-align: center;
+}
+.ini-bit span { display: block; height: 1.6em; animation: ini-voltear 3.6s cubic-bezier(0.7, 0, 0.3, 1) infinite; }
+@keyframes ini-voltear { 0%, 42% { transform: translateY(0); } 50%, 92% { transform: translateY(-100%); } 100% { transform: translateY(0); } }
+
+.ini-bajada { max-width: 56ch; margin: 0; color: var(--tinta-2); font-size: clamp(1.1rem, 0.35vw + 1.02rem, 1.26rem); font-family: var(--titular); }
+.ini-acciones { display: flex; flex-wrap: wrap; align-items: stretch; gap: 0.9rem; margin-top: clamp(1.4rem, 4.2vh, 2.5rem); }
+
+/* El botón principal es una tarjeta: tu avance en un anillo y la lección que te toca. */
+.ini-seguir {
+  display: flex; flex: 1 1 14rem; align-items: center; gap: 0.85rem; min-width: 0; max-width: 27rem; padding: 0.55rem 0.6rem 0.55rem 0.6rem;
+  border: 1px solid var(--acento); border-radius: var(--radio-m);
+  background: var(--acento);
+  color: var(--acento-tinta); text-decoration: none;
+  transition: transform 0.18s ease, box-shadow 0.2s ease;
+}
+.ini-seguir:hover { filter: brightness(0.92); }
+.ini-anillo { position: relative; display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 50%; background: color-mix(in srgb, var(--acento-tinta) 10%, transparent); }
+.ini-anillo::before {
+  content: ''; position: absolute; inset: 0; border-radius: 50%;
+  background: conic-gradient(currentColor calc(var(--p) * 1%), color-mix(in srgb, currentColor 25%, transparent) 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3.5px));
+}
+.ini-anillo b { font: 700 0.7rem var(--mono); }
+.ini-seguir-texto { display: grid; flex: 1; min-width: 0; gap: 1px; }
+.ini-seguir-rotulo { font: 700 0.6rem/1.3 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.75; }
+.ini-seguir-detalle { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ini-seguir-titulo { display: -webkit-box; overflow: hidden; font-weight: 750; font-size: 0.98rem; line-height: 1.22; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.ini-seguir-detalle { font-size: 0.78rem; opacity: 0.8; }
+.ini-seguir-flecha { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: var(--radio-s); background: color-mix(in srgb, var(--acento-tinta) 14%, transparent); font-size: 1.1rem; transition: transform 0.18s ease; }
+.ini-seguir:hover .ini-seguir-flecha { transform: translateX(3px); }
+.boton.ini-plano { flex: none; gap: 0.55rem; min-height: 0; padding-inline: 1.05rem; border-radius: var(--radio-m); }
+.boton.ini-plano .icono { width: 18px; height: 18px; color: var(--acento); }
+
+.ini-escenario { position: relative; isolation: isolate; display: grid; min-width: 0; }
+.ini-escenario .vitrina { box-shadow: var(--sombra-alta); }
+
+/* La escala: una regla con seis niveles, del bit al sistema. Puntos guía, como en el índice de un libro,
+   y el tramo recorrido en tinta azul hasta el que te toca. */
+.ini-escala { max-width: 34rem; margin-top: clamp(1.6rem, 4.8vh, 3rem); }
+.ini-escala-rotulo { margin: 0 0 0.75rem; color: var(--cobre); font: 600 0.64rem/1.3 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; }
+.ini-escala-rotulo span { color: var(--tinta-3); }
+.ini-escala ol { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
+.ini-escala ol::before, .ini-escala ol::after { content: ''; position: absolute; top: 16px; left: calc(100% / 12); height: 2px; }
+.ini-escala ol::before { right: calc(100% / 12); background: radial-gradient(circle, var(--tinta-3) 0.8px, transparent 1.1px) 0 50% / 6px 2px repeat-x; }
+.ini-escala ol::after { width: calc((100% - 100% / 6) * var(--hasta) / 5); background: var(--acento); top: 16.5px; height: 1.5px; }
+.ini-escala a { position: relative; z-index: 1; display: grid; justify-items: center; gap: 2px; padding: 0 2px 4px; border-radius: 10px; color: var(--tinta-2); text-align: center; text-decoration: none; }
+.ini-escala-nodo {
+  position: relative; display: grid; place-items: center; width: 34px; height: 34px; margin-bottom: 5px;
+  border: 1px solid var(--borde-fuerte); border-radius: var(--radio-s); background: var(--fondo); color: var(--tinta-3);
+  transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+}
+.ini-escala a:hover .ini-escala-nodo { border-color: var(--acento); transform: translateY(-2px); }
+.ini-escala-nodo .icono { width: 17px; height: 17px; stroke-width: 1.7; }
+.ini-escala-nombre { max-width: 100%; overflow: hidden; font-weight: 700; font-size: 0.78rem; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
+.ini-escala-tp { color: var(--tinta-3); font: 0.6rem/1.3 var(--mono); white-space: nowrap; }
+.ini-escala li[data-estado='empezada'] .ini-escala-nodo { border-color: color-mix(in srgb, var(--acento) 55%, var(--borde-fuerte)); color: var(--acento); }
+.ini-escala li[data-estado='completa'] .ini-escala-nodo { border-color: var(--acento); background: var(--acento-suave); color: var(--acento); }
+.ini-escala li[data-estado='aqui'] .ini-escala-nodo { border-color: var(--acento); background: var(--acento); color: var(--acento-tinta); box-shadow: 0 0 0 3px var(--fondo), 0 0 0 4px var(--acento); }
+.ini-escala li[data-estado='aqui'] .ini-escala-nombre { color: var(--acento-fuerte); }
+/* Un dato recorre la cadena del bit al sistema, tomando la tinta de cada tramo, y cada nivel se asoma cuando pasa.
+   Solo se animan transform, translate y opacity (en el compositor); el recorrido son 3 s de un ciclo de 7. */
+.ini-escala-viaje { position: absolute; top: 14px; left: calc(100% / 12); right: calc(100% / 12); height: 6px; z-index: 1; container-type: inline-size; pointer-events: none; }
+.ini-escala-viaje i {
+  position: absolute; top: 0; left: -3px; width: 6px; height: 6px; border-radius: 1px; background: var(--tono-1, var(--acento));
+  opacity: 0; animation: ini-viaje 7s linear infinite;
+}
+.ini-escala li:not(.ini-escala-viaje) .ini-escala-nodo { animation: ini-asomar 7s ease-out infinite; animation-delay: calc(var(--i) * 0.6s); }
+@keyframes ini-viaje {
+  0% { transform: translateX(0); opacity: 0; }
+  3% { opacity: 1; }
+  9% { background: var(--tono-1, var(--acento)); }
+  17% { background: var(--tono-2, var(--acento)); }
+  26% { background: var(--tono-3, var(--acento)); }
+  43% { transform: translateX(100cqw); opacity: 1; background: var(--tono-4, var(--acento)); }
+  48%, 100% { transform: translateX(100cqw); opacity: 0; background: var(--tono-4, var(--acento)); }
+}
+@keyframes ini-asomar {
+  0%, 7%, 100% { translate: 0 0; }
+  2.5% { translate: 0 -3px; }
+}
+
+/* ——— Cómo se estudia acá: tres columnas con un filete arriba, como en una página de diario ——— */
+.ini-estudio { margin-top: clamp(4rem, 10vh, 6.5rem); content-visibility: auto; contain-intrinsic-size: auto 520px; }
+.ini-estudio-cabeza { margin-bottom: 2rem; }
+.ini-ojo { display: flex; align-items: center; gap: 0.7rem; margin: 0 0 0.9rem; color: var(--cobre); font: 600 0.72rem/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; }
+.ini-ojo span { display: grid; place-items: center; }
+.ini-ojo::after { content: ''; width: 3rem; height: 1px; background: currentColor; opacity: 0.45; }
+.ini-estudio h2 { margin: 0 0 0.7rem; font-size: clamp(2rem, 2.4vw + 0.9rem, 3rem); line-height: 1.04; letter-spacing: -0.015em; }
+.ini-estudio-bajada { max-width: 58ch; margin: 0; color: var(--tinta-2); font-size: 1.05rem; }
+.ini-pasos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
+.ini-paso { padding: 1.1rem 0 0; border-top: 1px solid var(--regla); }
+.ini-paso h3 { display: flex; align-items: baseline; gap: 0.6rem; margin: 1.1rem 0 0.4rem; font-size: 1.45rem; }
+.ini-paso h3 small { color: var(--cobre); font: 600 0.72rem var(--mono); }
+.ini-paso p { margin: 0; color: var(--tinta-2); font-size: 0.95rem; }
+.ini-fig {
+  display: grid; place-content: center; height: 8.5rem; border: 1px solid var(--borde); border-radius: var(--radio-m);
+  background: var(--superficie);
+}
+.ini-fig-hoja { justify-items: start; gap: 6px; }
+.ini-fig-hoja b { margin-bottom: 4px; color: var(--cobre); font: 600 0.62rem var(--mono); letter-spacing: 0.08em; }
+.ini-fig-hoja i { display: block; width: 9rem; height: 4px; border-radius: 0; background: var(--borde-fuerte); }
+.ini-fig-hoja i.ini-fig-larga { width: 11rem; height: 7px; background: var(--tinta); }
+.ini-fig-hoja i.ini-fig-clave { width: 10rem; background: var(--acento); }
+.ini-fig-hoja i.ini-fig-corta { width: 6rem; }
+.ini-fig-bits { justify-items: center; gap: 0.6rem; }
+.ini-fig-fila { display: flex; gap: 6px; }
+.ini-fig-bit {
+  width: 2.5rem; height: 2.9rem; border: 1px solid var(--borde-fuerte); border-radius: var(--radio-s); background: var(--superficie); color: var(--tinta-2);
+  font: 700 1.3rem var(--mono); cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s, transform 0.1s;
+}
+.ini-fig-bit:hover { border-color: var(--tinta-3); }
+.ini-fig-bit:active { transform: translateY(1px); }
+.ini-fig-bit[aria-pressed='true'] { border-color: var(--acento); background: var(--acento); color: var(--acento-tinta); }
+.ini-fig-decimal { color: var(--tinta-3); font: 600 0.8rem var(--mono); }
+.ini-fig-test { grid-template-columns: auto auto; gap: 6px 8px; align-items: center; }
+.ini-fig-test b { grid-column: 1 / -1; margin-bottom: 4px; font: 600 0.78rem var(--mono); }
+.ini-fig-test span { display: grid; place-items: center; width: 4.4rem; height: 2rem; border: 1px solid var(--borde-fuerte); border-radius: var(--radio-s); background: var(--superficie); font: 700 0.85rem var(--mono); }
+.ini-fig-test .ini-fig-mal { color: var(--tinta-3); text-decoration: line-through; opacity: 0.7; }
+.ini-fig-test .ini-fig-bien { border-color: var(--ok); background: var(--ok-suave); color: var(--ok); }
+.ini-fig-test em { grid-column: 1 / -1; justify-self: center; margin-top: 4px; padding: 0.1rem 0.5rem; border-radius: 2px; background: var(--acento-suave); color: var(--acento-fuerte); font: 600 0.66rem var(--mono); font-style: normal; }
+
+/* ——— Material compartido: las mismas tres columnas, con una casilla punteada mientras no haya nada ——— */
+.ini-material { margin-bottom: clamp(2rem, 6vh, 4rem); }
+.ini-material-caja h3 { align-items: center; margin-top: 0; }
+.ini-material-caja h3 .icono { width: 1.25rem; height: 1.25rem; fill: none; stroke: var(--acento); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.ini-material-vacio {
+  display: grid; gap: 0.2rem; margin-top: 1rem !important; padding: 1rem 1.1rem; border: 1px dashed var(--borde-fuerte); border-radius: var(--radio-m);
+  color: var(--tinta-3) !important; font-size: 0.85rem !important;
+}
+.ini-material-vacio b { color: var(--tinta-2); font: 600 0.68rem var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
+.ini-material-lista { display: grid; gap: 0.4rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+.ini-material-lista a { display: grid; padding: 0.7rem 0.9rem; border: 1px solid var(--borde); border-radius: var(--radio-m); background: var(--superficie); color: var(--tinta); text-decoration: none; }
+.ini-material-lista a:hover { border-color: var(--acento); }
+.ini-material-lista small { color: var(--tinta-3); }
+
+@media (max-height: 760px) and (min-width: 901px) {
+  .ini-escala-tp { display: none; }
+}
+@media (max-height: 700px) and (min-width: 901px) {
+  .ini-escala-rotulo { margin-bottom: 0.5rem; }
+}
+@media (max-width: 900px) {
+  .ini-pasos { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .ini-escala-tp { display: none; }
+  .ini-escala-nombre { font-size: 0.68rem; }
+  .ini-seguir { max-width: none; flex-basis: 100%; }
+  .boton.ini-plano { flex: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ini-bit span { animation: none; }
+  .ini-escala-viaje { display: none; }
+  .ini-escala li:not(.ini-escala-viaje) .ini-escala-nodo { animation: none; }
+}
