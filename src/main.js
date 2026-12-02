@@ -1,4 +1,4 @@
-// Raíz de composición: rutas por hash, índice, tema y avance.
+// Raíz de composición: rutas por hash, índice y avance.
 
 import { h, vaciar } from './nucleo/dom.js';
 import { vistaInicio } from './vistas/inicio.js';
@@ -146,17 +146,8 @@ const alMover = () => {
   requestAnimationFrame(() => { pistaPendiente = false; pintarPista(); });
 };
 
-document.getElementById('botonTema').addEventListener('click', () => {
-  const oscuro = document.documentElement.dataset.tema
-    ? document.documentElement.dataset.tema === 'oscuro'
-    : matchMedia('(prefers-color-scheme: dark)').matches;
-  const nuevo = oscuro ? 'claro' : 'oscuro';
-  document.documentElement.dataset.tema = nuevo;
-  try { localStorage.setItem('procesando-tema', nuevo); } catch { /* sin almacenamiento */ }
-});
-
 // Estilo: «Tinta a color, neutro» (data-estilo='color-neutro', el predeterminado) o «Tinta a color» (data-estilo='color').
-// Solo cambia cómo se pinta la guía; cada estilo respeta el tema claro u oscuro. El <head> lo pone antes de pintar.
+// Solo cambia cómo se pinta la guía; el <head> lo pone antes de pintar.
 const botonEstilo = document.getElementById('botonEstilo');
 const menuEstilo = document.getElementById('menuEstilo');
 const abrirEstilos = (abrir) => { menuEstilo.hidden = !abrir; botonEstilo.setAttribute('aria-expanded', String(abrir)); };

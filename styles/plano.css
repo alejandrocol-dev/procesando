@@ -335,9 +335,7 @@ svg.muestra { flex: none; width: 36px; height: 14px; padding: 2px 3px; border-ra
 .ficha-sub { margin-top: -0.3rem; color: var(--tinta-3); font-family: var(--mono); font-size: 0.86rem; }
 .lista-piezas { display: grid; gap: 2px; margin: 0 0 0.6rem; padding: 0; list-style: none; }
 .lista-piezas .detalle { display: block; margin: -0.2rem 0 0.3rem; font-size: 0.84rem; color: var(--tinta-3); }
-.enlace-pieza { display: inline-flex; align-items: center; gap: 0.5em; min-height: 34px; padding: 0.2em 0; border: 0; background: none; color: var(--acento-fuerte); font-weight: 650; text-align: left; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: 3px; }
-:root[data-tema='oscuro'] .enlace-pieza { color: var(--acento); }
-.de-a { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.4rem; }
+.enlace-pieza { display: inline-flex; align-items: center; gap: 0.5em; min-height: 34px; padding: 0.2em 0; border: 0; background: none; color: var(--acento); font-weight: 650; text-align: left; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: 3px; }.de-a { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.4rem; }
 .volver { margin-bottom: 0.4rem; }
 
 .desafio-instr code { display: inline-block; padding: 0.35em 0.75em; border-radius: var(--radio-s); background: var(--superficie-2); font-size: 1.2rem; font-weight: 750; }

@@ -12,62 +12,28 @@
    --t-suave (la misma tinta rebajada con papel) y --t-tinta (el texto que va encima de la tinta llena). */
 
 :root[data-estilo|='color'] {
-  --tono-1: #2445b5; --tono-1-suave: #dde4f7;
-  --tono-2: #9a6900; --tono-2-suave: #f2e5c6;
-  --tono-3: #1f7a5c; --tono-3-suave: #d9ebe1;
-  --tono-4: #c42a5f; --tono-4-suave: #f5dde3;
-  --t-tinta: #fbf9f4;
-  --t: var(--acento); --t-suave: var(--acento-suave);
-}
-:root[data-estilo|='color'][data-tema='oscuro'] {
   --tono-1: #87a1fa; --tono-1-suave: #1f2747;
   --tono-2: #e3b54c; --tono-2-suave: #352a12;
   --tono-3: #66c79e; --tono-3-suave: #15302a;
   --tono-4: #f27aa3; --tono-4-suave: #3a1b27;
   --t-tinta: #161513;
-}
-@media (prefers-color-scheme: dark) {
-  :root[data-estilo|='color']:not([data-tema='claro']) {
-    --tono-1: #87a1fa; --tono-1-suave: #1f2747;
-    --tono-2: #e3b54c; --tono-2-suave: #352a12;
-    --tono-3: #66c79e; --tono-3-suave: #15302a;
-    --tono-4: #f27aa3; --tono-4-suave: #3a1b27;
-    --t-tinta: #161513;
-  }
+  --t: var(--acento); --t-suave: var(--acento-suave);
 }
 :where(:root[data-estilo|='color']) [data-tramo='informacion'] { --t: var(--tono-1); --t-suave: var(--tono-1-suave); }
 :where(:root[data-estilo|='color']) [data-tramo='programa'] { --t: var(--tono-2); --t-suave: var(--tono-2-suave); }
 :where(:root[data-estilo|='color']) [data-tramo='cpu'] { --t: var(--tono-3); --t-suave: var(--tono-3-suave); }
 :where(:root[data-estilo|='color']) [data-tramo='sistema'] { --t: var(--tono-4); --t-suave: var(--tono-4-suave); }
 
-/* «Tinta a color, neutro» (data-estilo='color-neutro', la predeterminada): el papel oscuro más negro, sin el tono sepia ni los naranjas.
-   Papel blanco y grises neutros; los rótulos pasan del cobre a un rojo de lápiz y el plano toma el mismo gris
+/* «Tinta a color, neutro» (data-estilo='color-neutro', la predeterminada): siempre oscuro, sin el tono sepia ni los naranjas.
+   Grises neutros sobre papel casi negro; los rótulos pasan del cobre a un rojo de lápiz y el plano toma el mismo gris
    (los colores de sus cables no cambian). Las cuatro tintas de los tramos y el azul de lo que se toca quedan igual. */
 :root[data-estilo='color-neutro'] {
-  --fondo: #f4f4f3; --fondo-2: #ebebea; --vidrio: #f4f4f3; --superficie: #fbfbfa;
-  --superficie-2: #efefee; --superficie-3: #e4e4e2; --tinta: #131314; --tinta-2: #3c3d40;
-  --tinta-3: #6b6c71; --borde: #d9d9db; --borde-fuerte: #b6b7bb; --regla: #131314;
-  --cobre: #c3283a; --cobre-suave: #f8dfe2; --mal: #b3202f; --mal-suave: #f8dfe1;
-  --t-tinta: #fbfbfa; --acento-tinta: #fbfbfa; --p-fondo: #0b0b0c; --p-bloque: #1b1b1e; --p-bloque-2: #232327;
-  --p-borde: #37373d; --p-texto: #ececee; --p-texto-2: #b3b4ba; --p-texto-3: #7f8087;
-}
-:root[data-estilo='color-neutro'][data-tema='oscuro'] {
   --fondo: #0e0e10; --fondo-2: #0a0a0b; --vidrio: #0e0e10; --superficie: #161618;
   --superficie-2: #1c1c1f; --superficie-3: #252528; --tinta: #ececee; --tinta-2: #b9bac0;
   --tinta-3: #86878e; --borde: #28282c; --borde-fuerte: #3b3b41; --regla: #55565c;
   --cobre: #f2707c; --cobre-suave: #3a1a20; --mal: #f2707c; --mal-suave: #3a1a20;
   --t-tinta: #0e0e10; --acento-tinta: #121830; --p-fondo: #0b0b0c; --p-bloque: #1b1b1e; --p-bloque-2: #232327;
   --p-borde: #37373d; --p-texto: #ececee; --p-texto-2: #b3b4ba; --p-texto-3: #7f8087;
-}
-@media (prefers-color-scheme: dark) {
-  :root[data-estilo='color-neutro']:not([data-tema='claro']) {
-    --fondo: #0e0e10; --fondo-2: #0a0a0b; --vidrio: #0e0e10; --superficie: #161618;
-    --superficie-2: #1c1c1f; --superficie-3: #252528; --tinta: #ececee; --tinta-2: #b9bac0;
-    --tinta-3: #86878e; --borde: #28282c; --borde-fuerte: #3b3b41; --regla: #55565c;
-    --cobre: #f2707c; --cobre-suave: #3a1a20; --mal: #f2707c; --mal-suave: #3a1a20;
-    --t-tinta: #0e0e10; --acento-tinta: #121830; --p-fondo: #0b0b0c; --p-bloque: #1b1b1e; --p-bloque-2: #232327;
-    --p-borde: #37373d; --p-texto: #ececee; --p-texto-2: #b3b4ba; --p-texto-3: #7f8087;
-  }
 }
 
 /* ——— Barra: en las páginas de un tramo, la pista del borde toma su tinta ——— */

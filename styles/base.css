@@ -1,69 +1,14 @@
-/* Tokens, tema claro y oscuro, tipografía y controles comunes.
+/* Tokens, tipografía y controles comunes.
    La identidad de Procesando es la de un libro técnico bien impreso: papel cálido de un color sólido, tinta negra
    y el lápiz bicolor de la corrección (azul para lo que se toca y lo que avanza, rojo para rótulos y números).
    Titulares y texto corrido en Newsreader; rótulos en IBM Plex Mono, como de máquina de escribir.
-   Filetes finos en vez de cajas con sombra, esquinas casi rectas, nada brilla. De noche, el mismo libro en papel oscuro. */
+   Filetes finos en vez de cajas con sombra, esquinas casi rectas, nada brilla. Siempre de noche: el libro en papel oscuro. */
 
 :root {
   --fuente: 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --titular: 'Newsreader', 'Iowan Old Style', Georgia, serif;
   --mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
 
-  --fondo: #f2eee6;
-  --fondo-2: #eae5db;
-  --superficie: #faf8f3;
-  --superficie-2: #f0ebe2;
-  --superficie-3: #e6e0d4;
-  --tinta: #1b1915;
-  --tinta-2: #47433b;
-  --tinta-3: #7a7467;
-  --borde: #ddd6c9;
-  --borde-fuerte: #c3b9a7;
-  --regla: #1b1915;
-  --acento: #2b4aa8;
-  --acento-fuerte: #1f388a;
-  --acento-tinta: #fbf9f4;
-  --acento-suave: #e3e7f3;
-  --cobre: #b8431f;
-  --cobre-suave: #f5e4dc;
-  --ok: #2e6b3f;
-  --ok-suave: #e1ebdc;
-  --mal: #a3241c;
-  --mal-suave: #f6e0db;
-  --foco: #2b4aa8;
-
-  --vidrio: #f2eee6;
-  --sombra: 0 1px 0 rgb(27 25 21 / 4%);
-  --sombra-alta: 0 1px 0 rgb(27 25 21 / 5%), 0 24px 44px -32px rgb(27 25 21 / 42%);
-  --relieve: 0 0 #0000;
-  --radio: 6px;
-  --radio-m: 4px;
-  --radio-s: 3px;
-
-  /* El plano es siempre un pizarrón oscuro y liso, en tinta cálida, en los dos temas. */
-  --p-fondo: #0c0b0a;
-  --p-grilla: transparent;
-  --p-bloque: #211f1c;
-  --p-bloque-2: #292723;
-  --p-borde: #3b3833;
-  --p-texto: #efe9dd;
-  --p-texto-2: #bbb3a4;
-  --p-texto-3: #878072;
-  --c-datos: #5b9dff;
-  --c-wb: #3fd28a;
-  --c-instr: #b394ff;
-  --c-inm: #2fd5c4;
-  --c-res: #ff8a4c;
-  --c-store: #8ccaff;
-  --c-flags: #ffd24a;
-  --c-aluctl: #ffb020;
-  --c-ctrl: #ff6b6b;
-  --c-mux: #f39a3d;
-
-  color-scheme: light;
-}
-
-:root[data-tema='oscuro'] {
   --fondo: #161513;
   --fondo-2: #121110;
   --superficie: #1d1c19;
@@ -86,41 +31,36 @@
   --mal: #f0907f;
   --mal-suave: #3a1e1a;
   --foco: #9fb2f2;
+
   --vidrio: #161513;
   --sombra: 0 1px 0 rgb(0 0 0 / 35%);
   --sombra-alta: 0 1px 0 rgb(0 0 0 / 35%), 0 26px 48px -30px rgb(0 0 0 / 90%);
-  color-scheme: dark;
-}
+  --relieve: 0 0 #0000;
+  --radio: 6px;
+  --radio-m: 4px;
+  --radio-s: 3px;
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-tema='claro']) {
-    --fondo: #161513;
-    --fondo-2: #121110;
-    --superficie: #1d1c19;
-    --superficie-2: #23221f;
-    --superficie-3: #2b2a26;
-    --tinta: #ece6d9;
-    --tinta-2: #bdb5a6;
-    --tinta-3: #8b8375;
-    --borde: #2d2b27;
-    --borde-fuerte: #403d37;
-    --regla: #5c574e;
-    --acento: #9fb2f2;
-    --acento-fuerte: #c2cff8;
-    --acento-tinta: #121830;
-    --acento-suave: #222a42;
-    --cobre: #ee8b63;
-    --cobre-suave: #33221b;
-    --ok: #8fc79c;
-    --ok-suave: #1a2a1f;
-    --mal: #f0907f;
-    --mal-suave: #3a1e1a;
-    --foco: #9fb2f2;
-    --vidrio: #161513;
-    --sombra: 0 1px 0 rgb(0 0 0 / 35%);
-    --sombra-alta: 0 1px 0 rgb(0 0 0 / 35%), 0 26px 48px -30px rgb(0 0 0 / 90%);
-    color-scheme: dark;
-  }
+  /* El plano es siempre un pizarrón oscuro y liso, en tinta cálida. */
+  --p-fondo: #0c0b0a;
+  --p-grilla: transparent;
+  --p-bloque: #211f1c;
+  --p-bloque-2: #292723;
+  --p-borde: #3b3833;
+  --p-texto: #efe9dd;
+  --p-texto-2: #bbb3a4;
+  --p-texto-3: #878072;
+  --c-datos: #5b9dff;
+  --c-wb: #3fd28a;
+  --c-instr: #b394ff;
+  --c-inm: #2fd5c4;
+  --c-res: #ff8a4c;
+  --c-store: #8ccaff;
+  --c-flags: #ffd24a;
+  --c-aluctl: #ffb020;
+  --c-ctrl: #ff6b6b;
+  --c-mux: #f39a3d;
+
+  color-scheme: dark;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
