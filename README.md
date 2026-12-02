@@ -6,7 +6,7 @@ Guía de estudio interactiva de **Arquitectura de Computadores** (UTN-FRT).
 
 Procesando Ando nace para ordenar el material de la cátedra y que fuera más fácil de estudiar: recorre los once trabajos prácticos en el orden de la materia, del bit al procesador. No reemplaza la bibliografía: la ordena y la vuelve tocable.
 
-**Se puede probar en** [UTN Ando](https://utn-ando.github.io/), un proyecto de Franco704 hecho para ayudar a estudiantes de Ingeniería en Sistemas de Información, donde podrás encontrar otras guías de materias que realizaron otros estudiantes.
+**Se puede probar en** [UTN Ando](https://utn-ando.github.io/), un proyecto de [Franco704](https://github.com/Franco704) hecho para ayudar a estudiantes de Ingeniería en Sistemas de Información, donde podrás encontrar otras guías de materias que realizaron otros estudiantes.
 
 ## Las lecciones
 
