@@ -1,19 +1,31 @@
-# Procesando
+# Procesando Ando
 
-![Captura de la portada](captura.png)
+Guía de estudio interactiva de **Arquitectura de Computadores** (UTN-FRT).
 
-Guía de estudio interactiva de **Arquitectura de Computadores** (UTN-FRT), hecha por estudiantes a partir del material 2026 de la cátedra. Recorre los 11 trabajos prácticos en el orden de la cátedra, del bit al procesador. No reemplaza la bibliografía: la ordena y la vuelve tocable.
+![Portada de la guía](capturas/portada.png)
 
-- 31 lecciones cortas con teoría, gráficos para tocar y preguntas que se corrigen solas.
-- El plano interactivo del camino de datos de ARCH-32, para seguir un dato por adentro del procesador.
-- Un machete con los datos de la materia y las diferencias que hay entre las fuentes.
+Procesando Ando nace para ordenar el material de la cátedra y que fuera más fácil de estudiar: recorre los once trabajos prácticos en el orden de la materia, del bit al procesador. No reemplaza la bibliografía: la ordena y la vuelve tocable.
 
-## Probarla en local
+**Se puede probar en** [UTN Ando](https://utn-ando.github.io/), un proyecto de Franco704 hecho para ayudar a estudiantes de Ingeniería en Sistemas de Información, donde podrás encontrar otras guías de materias que realizaron otros estudiantes.
 
-Es un sitio estático, sin compilación. Con Python instalado:
+## Las lecciones
 
-```
-python servir.py
-```
+![Lección con un mapa de Karnaugh interactivo](capturas/leccion.png)
 
-y abrir <http://localhost:8000>. Las pruebas corren con `node tests/<archivo>.test.js`.
+31 lecciones cortas con teoría, gráficos para tocar y práctica que se corrige sola: mapas de Karnaugh, complemento a dos, la memoria caché, las señales de la Unidad de Control.
+
+## El plano de ARCH-32
+
+![El plano completo del procesador](capturas/plano.png)
+
+El camino de datos completo del procesador que usa la cátedra: cada bloque y cada cable se puede tocar para ver qué recibe, qué entrega y quién lo controla.
+
+![La página del plano con sus tres modos](capturas/plano-pagina.png)
+
+Tres modos para usarlo: **Explorar** libre, **Recorrer** una instrucción paso a paso con los valores a la vista, y **Desafiar**, sin ayudas, a ver si sale.
+
+## El machete
+
+![Machete con las fórmulas de la materia](capturas/machete.png)
+
+Todas las fórmulas juntas para repasar antes del parcial, más las diferencias y erratas encontradas entre los apuntes, los resúmenes y la práctica.
