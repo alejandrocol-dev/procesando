@@ -29,3 +29,7 @@ Tres modos para usarlo: **Explorar** libre, **Recorrer** una instrucción paso a
 ![Machete con las fórmulas de la materia](capturas/machete.png)
 
 Todas las fórmulas juntas para repasar antes del parcial, más las diferencias y erratas encontradas entre los apuntes, los resúmenes y la práctica.
+
+## ¿Viste algo para mejorar?
+
+Mandá tu PR con confianza: una errata corregida, un ejercicio nuevo, una explicación más clara — todo suma. La guía se hizo para estudiar mejor entre todos, así que cualquier aporte es bienvenido. Y si no sabés por dónde empezar, abrí un issue contando qué viste raro y lo charlamos.
