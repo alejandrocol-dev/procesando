@@ -4,15 +4,15 @@ Guía de estudio interactiva de **Arquitectura de Computadores** (UTN-FRT).
 
 ![Portada de la guía](capturas/portada.png)
 
-Procesando Ando nace para ordenar el material de la cátedra y que fuera más fácil de estudiar: recorre los once trabajos prácticos en el orden de la materia, del bit al procesador. No reemplaza la bibliografía: la ordena y la vuelve tocable.
+Procesando Ando ordena el material de la cátedra para hacerlo más fácil de estudiar: recorre los once trabajos prácticos en el orden de la materia, del bit al procesador, con gráficos interactivos y ejercicios para practicar.
 
-**Se puede probar en** [UTN Ando](https://utn-ando.github.io/), un proyecto de [Franco704](https://github.com/Franco704) hecho para ayudar a estudiantes de Ingeniería en Sistemas de Información, donde podrás encontrar otras guías de materias que realizaron otros estudiantes.
+Se puede usar online en [alejandrocol-dev.github.io/procesando](https://alejandrocol-dev.github.io/procesando/) y también forma parte de [UTN Ando](https://utn-ando.github.io/), el proyecto iniciado por [Franco704](https://github.com/Franco704) que reúne guías de distintas materias de Ingeniería en Sistemas de Información.
 
 ## Las lecciones
 
 ![Lección con un mapa de Karnaugh interactivo](capturas/leccion.png)
 
-31 lecciones cortas con teoría, gráficos para tocar y práctica que se corrige sola: mapas de Karnaugh, complemento a dos, la memoria caché, las señales de la Unidad de Control.
+31 lecciones cortas con teoría, gráficos interactivos y práctica con autocorrección: mapas de Karnaugh, complemento a dos, memoria caché y señales de la Unidad de Control.
 
 ## El plano de ARCH-32
 
@@ -22,7 +22,7 @@ El camino de datos completo del procesador que usa la cátedra: cada bloque y ca
 
 ![La página del plano con sus tres modos](capturas/plano-pagina.png)
 
-Tres modos para usarlo: **Explorar** libre, **Recorrer** una instrucción paso a paso con los valores a la vista, y **Desafiar**, sin ayudas, a ver si sale.
+Tiene tres modos de uso: **Explorar** libre, **Recorrer** una instrucción paso a paso con los valores a la vista, y **Desafiar** sin ayudas.
 
 ## El machete
 
@@ -30,6 +30,18 @@ Tres modos para usarlo: **Explorar** libre, **Recorrer** una instrucción paso a
 
 Todas las fórmulas juntas para repasar antes del parcial, más las diferencias y erratas encontradas entre los apuntes, los resúmenes y la práctica.
 
+## Desarrollo local y tests
+
+Es un sitio estático con módulos ES (sin paso de build ni dependencias externas):
+
+```bash
+# Levantar en local (http://localhost:8000)
+npm run dev
+
+# Correr los tests en Node.js
+npm test
+```
+
 ## ¿Viste algo para mejorar?
 
-Mandá tu PR con confianza: una errata corregida, un ejercicio nuevo, una explicación más clara — todo suma. La guía se hizo para estudiar mejor entre todos, así que cualquier aporte es bienvenido. Y si no sabés por dónde empezar, abrí un issue contando qué viste raro y lo charlamos.
+Si encontraste una errata, querés sumar un ejercicio nuevo o mejorar alguna explicación, podés mandar un PR o abrir un issue y lo revisamos.
