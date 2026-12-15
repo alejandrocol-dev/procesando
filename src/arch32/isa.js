@@ -42,10 +42,11 @@ export function cumpleCondicion(mnem, { n, z, c, v }) {
 
 const TRES_REGISTROS = ['ADD', 'SUB', 'AND', 'OR', 'XOR', 'SHL', 'SHR', 'SAR'];
 const CON_INMEDIATO = { ADDI: 'ADD', SUBI: 'SUB', ANDI: 'AND', ORI: 'OR', XORI: 'XOR', SHLI: 'SHL', SHRI: 'SHR', SARI: 'SAR' };
-export const SIN_RECORRIDO = ['J', 'JAL', 'JALR', 'JR', 'RET', 'LUI', 'PUSH', 'POP', 'NOP', 'HALT'];
+export const SIN_RECORRIDO = ['LUI', 'PUSH', 'POP', 'NOP', 'HALT'];
+export const tieneRecorrido = (mnem) => !SIN_RECORRIDO.includes(String(mnem ?? '').toUpperCase());
 
-export const ANCHO_INMEDIATO = { I: 13, M: 18, B: 22 };
-export const NOMBRE_INMEDIATO = { I: 'imm13', M: 'off18', B: 'off22' };
+export const ANCHO_INMEDIATO = { I: 13, M: 18, B: 22, J: 22, U: 22, Rj: 18 };
+export const NOMBRE_INMEDIATO = { I: 'imm13', M: 'off18', B: 'off22', J: 'off22', U: 'imm22', Rj: 'off18' };
 
 export const rango = (bits) => [-(2 ** (bits - 1)), 2 ** (bits - 1) - 1];
 export const menos = (x) => String(x).replace('-', '−');
@@ -76,9 +77,10 @@ function inmediato(texto, formato) {
   const n = leerNumero(texto);
   if (n === null) throw new ErrorDeSintaxis(`"${String(texto ?? '').trim()}" no es un número: escribilo como #24000 (decimal) o 0x5DC0 (hexadecimal).`);
   const bits = ANCHO_INMEDIATO[formato];
-  const [lo, hi] = rango(bits);
+  const [lo, hi] = formato === 'U' ? [-(2 ** (bits - 1)), 2 ** bits - 1] : rango(bits);
   if (n < lo || n > hi) {
-    throw new ErrorDeSintaxis(`#${menos(n)} no entra en ${NOMBRE_INMEDIATO[formato]}: con ${bits} bits con signo va de ${menos(lo)} a ${hi}.`);
+    const detalle = formato === 'U' ? `en ${bits} bits va de ${menos(lo)} a ${hi}` : `con ${bits} bits con signo va de ${menos(lo)} a ${hi}`;
+    throw new ErrorDeSintaxis(`#${menos(n)} no entra en ${NOMBRE_INMEDIATO[formato]}: ${detalle}.`);
   }
   return n;
 }
@@ -130,13 +132,28 @@ function textoCanonico(i) {
       return `${i.mnem} ${r(i.rd)}, [${r(i.rs1)}+${num(i.imm)}]`;
     case 'B':
       return `${i.mnem} ${num(i.imm)}`;
+    case 'J':
+      if (i.mnem === 'J' || i.rd === 15) return `${i.mnem} ${num(i.imm)}`;
+      return `${i.mnem} ${r(i.rd)}, ${num(i.imm)}`;
+    case 'U':
+      return `${i.mnem} ${r(i.rd)}, ${num(i.imm)}`;
+    case 'Rj':
+      if (i.mnem === 'RET') return 'RET';
+      if (i.mnem === 'JR') return i.imm === 0 ? `JR ${r(i.rs1)}` : `JR ${r(i.rs1)}, ${num(i.imm)}`;
+      return i.imm === 0 ? `JALR ${r(i.rd)}, ${r(i.rs1)}` : `JALR ${r(i.rd)}, ${r(i.rs1)}, ${num(i.imm)}`;
+    case 'S':
+      return `${i.mnem} ${r(i.rd)}`;
+    case 'SYS':
+      return i.mnem;
     default:
       return i.mnem;
   }
 }
 
+const OPCODE_FORMATO = { R: OPCODE.R, I: OPCODE.I, B: OPCODE.B, J: OPCODE.J, U: OPCODE.U, Rj: OPCODE.RJ, SYS: OPCODE.SYS };
+
 function lista(i) {
-  const opcode = i.formato === 'R' ? OPCODE.R : i.formato === 'I' ? OPCODE.I : i.formato === 'B' ? OPCODE.B : OPCODE[i.mnem];
+  const opcode = OPCODE_FORMATO[i.formato] ?? OPCODE[i.mnem];
   const instr = { rd: null, rs1: null, rs2: null, imm: null, funct5: null, cond: null, ...i, opcode };
   instr.texto = textoCanonico(instr);
   return { ok: true, instr };
@@ -152,9 +169,6 @@ export function ensamblar(texto) {
   if (!m) return fallo('Empezá por el mnemónico, por ejemplo ADD, LDW o BEQ.');
   const mnem = m[1].toUpperCase();
   const resto = (m[2] ?? '').trim();
-  if (SIN_RECORRIDO.includes(mnem)) {
-    return fallo(`${mnem} es de ARCH-32, pero todavía no tiene recorrido: el nivel 3 no dibuja todos sus caminos.`);
-  }
   try {
     if (TRES_REGISTROS.includes(mnem)) {
       const [rd, ra, rb] = operandos(resto, 3, `${mnem} Rd, Ra, Rb`);
@@ -183,6 +197,44 @@ export function ensamblar(texto) {
     if (mnem in COND) {
       if (!resto) throw new ErrorDeSintaxis(`Se esperaba: ${mnem} #palabras (cuántas palabras salta desde PC + 4)`);
       return lista({ mnem, tipo: 'B', formato: 'B', cond: COND[mnem], imm: inmediato(resto, 'B') });
+    }
+    if (mnem === 'J') {
+      if (!resto) throw new ErrorDeSintaxis('Se esperaba: J #off22');
+      return lista({ mnem, tipo: 'J', formato: 'J', rd: 0, imm: inmediato(resto, 'J') });
+    }
+    if (mnem === 'JAL') {
+      const partes = resto.split(',').map((p) => p.trim()).filter(Boolean);
+      if (partes.length === 1) return lista({ mnem, tipo: 'JAL', formato: 'J', rd: 15, imm: inmediato(partes[0], 'J') });
+      if (partes.length === 2) return lista({ mnem, tipo: 'JAL', formato: 'J', rd: leerRegistro(partes[0], 'el enlace'), imm: inmediato(partes[1], 'J') });
+      throw new ErrorDeSintaxis('Se esperaba: JAL #off22 (o JAL Rd, #off22)');
+    }
+    if (mnem === 'LUI') {
+      const [rd, imm] = operandos(resto, 2, 'LUI Rd, #imm22');
+      return lista({ mnem, tipo: 'U', formato: 'U', rd: leerRegistro(rd, 'el destino'), imm: inmediato(imm, 'U') });
+    }
+    if (mnem === 'JR') {
+      const partes = resto.split(',').map((p) => p.trim()).filter(Boolean);
+      if (partes.length < 1 || partes.length > 2) throw new ErrorDeSintaxis('Se esperaba: JR Rs (o JR Rs, #off18)');
+      return lista({ mnem, tipo: 'JR', formato: 'Rj', rd: 0, rs1: leerRegistro(partes[0], 'el destino del salto'), imm: partes[1] !== undefined ? inmediato(partes[1], 'Rj') : 0 });
+    }
+    if (mnem === 'JALR') {
+      const partes = resto.split(',').map((p) => p.trim()).filter(Boolean);
+      if (partes.length === 1) return lista({ mnem, tipo: 'JALR', formato: 'Rj', rd: 15, rs1: leerRegistro(partes[0], 'el destino del salto'), imm: 0 });
+      if (partes.length === 2) return lista({ mnem, tipo: 'JALR', formato: 'Rj', rd: leerRegistro(partes[0], 'el enlace'), rs1: leerRegistro(partes[1], 'el destino del salto'), imm: 0 });
+      if (partes.length === 3) return lista({ mnem, tipo: 'JALR', formato: 'Rj', rd: leerRegistro(partes[0], 'el enlace'), rs1: leerRegistro(partes[1], 'el destino del salto'), imm: inmediato(partes[2], 'Rj') });
+      throw new ErrorDeSintaxis('Se esperaba: JALR Rd, Rs (o JALR Rs)');
+    }
+    if (mnem === 'RET') {
+      if (resto) throw new ErrorDeSintaxis('RET no lleva operandos.');
+      return lista({ mnem, tipo: 'JR', formato: 'Rj', rd: 0, rs1: 15, imm: 0 });
+    }
+    if (mnem === 'PUSH' || mnem === 'POP') {
+      const [rg] = operandos(resto, 1, `${mnem} Rg`);
+      return lista({ mnem, tipo: 'S', formato: 'S', rd: leerRegistro(rg, 'el registro') });
+    }
+    if (mnem === 'NOP' || mnem === 'HALT') {
+      if (resto) throw new ErrorDeSintaxis(`${mnem} no lleva operandos.`);
+      return lista({ mnem, tipo: 'SYS', formato: 'SYS', imm: mnem === 'NOP' ? 0 : 1 });
     }
   } catch (e) {
     if (e instanceof ErrorDeSintaxis) return fallo(e.message);
@@ -220,6 +272,21 @@ export function codificar(i) {
   } else if (i.formato === 'B') {
     poner('cond', 25, 22, i.cond, 'cond');
     poner('off22', 21, 0, i.imm, 'imm');
+  } else if (i.formato === 'J') {
+    poner('Rd', 25, 22, i.rd, 'rd');
+    poner('off22', 21, 0, i.imm, 'imm');
+  } else if (i.formato === 'U') {
+    poner('Rd', 25, 22, i.rd, 'rd');
+    poner('imm22', 21, 0, i.imm, 'imm');
+  } else if (i.formato === 'Rj') {
+    poner('Rd', 25, 22, i.rd, 'rd');
+    poner('Rs', 21, 18, i.rs1, 'rs1');
+    poner('off18', 17, 0, i.imm, 'imm');
+  } else if (i.formato === 'S') {
+    poner('Rg', 25, 22, i.rd, 'rd');
+    poner('reservado', 21, 0, 0, 'reservado');
+  } else if (i.formato === 'SYS') {
+    poner('subcode', 25, 0, i.imm, 'subcode');
   }
   const palabra = campos.reduce((w, c) => w + c.valor * 2 ** c.hasta, 0);
   return {

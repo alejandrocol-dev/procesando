@@ -59,6 +59,7 @@ prueba('pocos cruces entre cables de datos', () => {
 const casos = [
   ...PRESETS.map((p) => [p.texto, p.estado]),
   ['ADDI R2, R1, #-1', { regs: { 1: 10 } }], ['NOT R3, R1', {}], ['CMPI R1, #3', {}], ['BNE #-2', { pc: 100 }], ['MOV R1, R2', {}],
+  ['J #4', { pc: 4000 }], ['JR R2', { pc: 4000, regs: { 2: 8000 } }], ['JALR R15, R2', { pc: 4000, regs: { 2: 8000 } }],
 ];
 for (const [texto, estado] of casos) {
   prueba(`recorrido de ${texto}: pasos consistentes`, () => {
@@ -99,6 +100,24 @@ prueba('ADD no pasa por la memoria de datos ni usa el inmediato', () => {
   const { camino } = recorrido(traza('ADD R4, R12, R5', { regs: { 12: 30, 5: 12 } }));
   for (const id of ['f-dir', 'dmem-muxwd', 'ext-muxb', 'dato-store']) assert.ok(!camino.includes(id), id);
   for (const id of ['bank-a', 'bank-b', 'muxb-alu', 'f-bypass', 'muxwd-wd']) assert.ok(camino.includes(id), id);
+});
+
+prueba('Saltos incondicionales: J/JAL usan PCSrc=10 y JR/JALR/RET usan PCSrc=11', () => {
+  const tJal = traza('JAL #4', { pc: 8024 });
+  assert.equal(tJal.senales.PCSrc, '10');
+  assert.equal(tJal.senales.RegWrite, '1');
+  assert.equal(tJal.despues.regs[15], 8028);
+  assert.equal(tJal.despues.pc, 8044);
+
+  const tRet = traza('RET', { pc: 8044, regs: { 15: 8028 } });
+  assert.equal(tRet.senales.PCSrc, '11');
+  assert.equal(tRet.senales.RegWrite, '0');
+  assert.equal(tRet.despues.pc, 8028);
+
+  const tJalr = traza('JALR R14, R2', { pc: 1000, regs: { 2: 2048 } });
+  assert.equal(tJalr.senales.PCSrc, '11');
+  assert.equal(tJalr.despues.regs[14], 1004);
+  assert.equal(tJalr.despues.pc, 2048);
 });
 
 if (fallas) { console.error(`\n${fallas} prueba(s) fallaron`); process.exit(1); }

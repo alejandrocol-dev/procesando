@@ -1,6 +1,6 @@
 // Pruebas del modelo ARCH-32 contra los ejemplos del material 2026.
 import assert from 'node:assert/strict';
-import { ensamblar, codificar } from '../src/arch32/isa.js';
+import { ensamblar, codificar, tieneRecorrido } from '../src/arch32/isa.js';
 import { operar } from '../src/arch32/alu.js';
 import { senalesDe, controlAlu } from '../src/arch32/control.js';
 import { crearEstado, ejecutar } from '../src/arch32/ciclo.js';
@@ -113,8 +113,36 @@ prueba('Inmediatos negativos se extienden con signo', () => {
   assert.equal(codificar(instr('ADDI R2, R1, #-1')).campos.at(-1).bits, '1111111111111');
 });
 
-prueba('Mensajes claros para lo que no tiene recorrido o está mal escrito', () => {
-  assert.match(ensamblar('JAL #4').error, /todavía no tiene recorrido/);
+prueba('Formatos J, U, Rj, S y SYS se ensamblan y codifican en 32 bits', () => {
+  const j = codificar(instr('J #-2'));
+  assert.deepEqual(j.campos.map((x) => x.bits), ['000101', '0000', '1111111111111111111110']);
+  const jal = codificar(instr('JAL #4'));
+  assert.deepEqual(jal.campos.map((x) => x.bits), ['000101', '1111', '0000000000000000000100']);
+  const lui = codificar(instr('LUI R3, #0x1234'));
+  assert.deepEqual(lui.campos.map((x) => x.bits), ['000110', '0011', '0000000001001000110100']);
+  const jr = codificar(instr('JR R5'));
+  assert.deepEqual(jr.campos.map((x) => x.bits), ['000111', '0000', '0101', '000000000000000000']);
+  const ret = codificar(instr('RET'));
+  assert.deepEqual(ret.campos.map((x) => x.bits), ['000111', '0000', '1111', '000000000000000000']);
+  const jalr = codificar(instr('JALR R15, R2, #8'));
+  assert.deepEqual(jalr.campos.map((x) => x.bits), ['000111', '1111', '0010', '000000000000001000']);
+  const push = codificar(instr('PUSH R4'));
+  assert.deepEqual(push.campos.map((x) => x.bits), ['001000', '0100', '0000000000000000000000']);
+  const pop = codificar(instr('POP SP'));
+  assert.deepEqual(pop.campos.map((x) => x.bits), ['001001', '1110', '0000000000000000000000']);
+  const nop = codificar(instr('NOP'));
+  assert.deepEqual(nop.campos.map((x) => x.bits), ['111111', '00000000000000000000000000']);
+  const halt = codificar(instr('HALT'));
+  assert.deepEqual(halt.campos.map((x) => x.bits), ['111111', '00000000000000000000000001']);
+});
+
+prueba('tieneRecorrido separa las instrucciones con plano de las que solo se codifican', () => {
+  for (const m of ['LDW', 'ADD', 'BEQ', 'J', 'JAL', 'JR', 'JALR', 'RET']) assert.ok(tieneRecorrido(m), m);
+  for (const m of ['LUI', 'PUSH', 'POP', 'NOP', 'HALT']) assert.equal(tieneRecorrido(m), false, m);
+});
+
+prueba('Mensajes claros para lo que está mal escrito', () => {
+  assert.match(ensamblar('RET R1').error, /no lleva operandos/);
   assert.match(ensamblar('ADD R3, R1').error, /ADD Rd, Ra, Rb/);
   assert.match(ensamblar('ADD R3, R1, R16').error, /R0 a R15/);
   assert.match(ensamblar('MUL R1, R2, R3').error, /No conozco/);

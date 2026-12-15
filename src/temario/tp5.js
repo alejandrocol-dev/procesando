@@ -2,7 +2,7 @@
 
 import { h, vaciar, resaltar } from '../nucleo/dom.js';
 import { seccion, r, lista, confusion, tabla, nota, codigo, irAlPlano } from './redaccion.js';
-import { ensamblar, codificar, FORMATOS, CONDICION } from '../arch32/isa.js';
+import { ensamblar, codificar, tieneRecorrido, FORMATOS, CONDICION } from '../arch32/isa.js';
 
 const significado = (instr, c) => {
   if (c.rol === 'opcode') return c.bits;
@@ -10,6 +10,7 @@ const significado = (instr, c) => {
   if (c.rol === 'imm') return `#${String(instr.imm).replace('-', '−')}`;
   if (c.rol === 'cond') return instr.mnem;
   if (c.rol === 'funct5') return `${parseInt(c.bits, 2)}`;
+  if (c.rol === 'subcode') return `${c.valor} (${instr.mnem})`;
   return 'sin uso';
 };
 
@@ -24,10 +25,12 @@ function codificador() {
       h('div', { class: 'cod-bits', role: 'img', 'aria-label': `Bits: ${c.binario}` }, c.campos.map((x) => h('span', { class: `cod-campo rol-${x.rol}`, style: `flex-grow:${x.ancho}` }, h('span', { class: 'cod-campo-bits' }, x.bits), h('span', { class: 'cod-campo-nombre' }, `${x.nombre} [${x.desde}:${x.hasta}]`)))),
       h('p', { class: 'cod-resumen' }, resaltar(`${res.instr.texto} → ${c.hex}`)),
       tabla(['Campo', 'Bits', 'Binario', 'Valor'], c.campos.map((x) => [x.nombre, `[${x.desde}:${x.hasta}]`, h('code', {}, x.bits), significado(res.instr, x)])),
-      h('a', { class: 'boton secundario', href: `#/plano?i=${encodeURIComponent(res.instr.texto)}` }, 'Seguila en el plano'));
+      tieneRecorrido(res.instr.mnem)
+        ? h('a', { class: 'boton secundario', href: `#/plano?i=${encodeURIComponent(res.instr.texto)}` }, 'Seguila en el plano')
+        : h('p', { class: 'nota' }, `${res.instr.mnem} se codifica completo acá, aunque todavía no tiene recorrido en el plano.`));
   };
   input.addEventListener('input', actualizar);
-  const ejemplos = ['LDW R4, [R0+#2048]', 'STW R4, [R0+#4096]', 'SUB R5, R6, R7', 'ADDI R10, R1, #1000', 'CMPI R3, #7', 'BEQ 12', 'ADDI R10, R0, #5000'];
+  const ejemplos = ['LDW R4, [R0+#2048]', 'STW R4, [R0+#4096]', 'SUB R5, R6, R7', 'ADDI R10, R1, #1000', 'CMPI R3, #7', 'BEQ 12', 'JAL #4', 'LUI R1, #0x1000', 'RET', 'PUSH R1', 'HALT', 'ADDI R10, R0, #5000'];
   actualizar();
   return h('div', { class: 'widget' },
     h('p', { class: 'widget-titulo' }, 'Codificador ARCH-32'),
