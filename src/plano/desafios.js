@@ -31,7 +31,12 @@ const PORQUE = {
   MemRead: { 1: () => 'LDW lee la memoria de datos.', 0: () => 'Solo LDW lee la memoria de datos.' },
   MemWrite: { 1: () => 'STW escribe la memoria de datos.', 0: () => 'Solo STW escribe la memoria de datos.' },
   MemToReg: { 1: () => 'Lo que vuelve al banco es el dato leído de memoria.', 0: () => 'Lo que vuelve al banco es el resultado de la ALU.', X: () => 'No se escribe ningún registro: da igual qué deje pasar el MUX WD.' },
-  PCSrc: { '00': () => 'No hay salto: el próximo PC es PC + 4.', '01': () => 'Salto condicional: PC Siguiente decide con las banderas.' },
+  PCSrc: {
+    '00': () => 'No hay salto: el próximo PC es PC + 4.',
+    '01': () => 'Salto condicional: PC Siguiente decide con las banderas.',
+    10: () => 'Salto incondicional directo (J / JAL): salta siempre al desplazamiento.',
+    11: () => 'Salto por registro (JR / JALR / RET): toma la dirección del registro.',
+  },
   FlagWr: { 1: () => 'CMP y CMPI son las únicas que actualizan las banderas.', 0: () => 'Solo CMP y CMPI actualizan las banderas.' },
 };
 

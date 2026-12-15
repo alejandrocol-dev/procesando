@@ -26,11 +26,17 @@ const TABLA = {
   LDW: { RegWrite: '1', RegDst: '1', ALUSrc: '1', ALUOp: '00', MemRead: '1', MemWrite: '0', MemToReg: '1', PCSrc: '00', FlagWr: '0' },
   STW: { RegWrite: '0', RegDst: 'X', ALUSrc: '1', ALUOp: '00', MemRead: '0', MemWrite: '1', MemToReg: 'X', PCSrc: '00', FlagWr: '0' },
   B: { RegWrite: '0', RegDst: 'X', ALUSrc: '0', ALUOp: '01', MemRead: '0', MemWrite: '0', MemToReg: 'X', PCSrc: '01', FlagWr: '0' },
+  J: { RegWrite: '0', RegDst: 'X', ALUSrc: '0', ALUOp: '00', MemRead: '0', MemWrite: '0', MemToReg: 'X', PCSrc: '10', FlagWr: '0' },
+  JAL: { RegWrite: '1', RegDst: '1', ALUSrc: '0', ALUOp: '00', MemRead: '0', MemWrite: '0', MemToReg: '0', PCSrc: '10', FlagWr: '0' },
+  JR: { RegWrite: '0', RegDst: 'X', ALUSrc: '0', ALUOp: '00', MemRead: '0', MemWrite: '0', MemToReg: 'X', PCSrc: '11', FlagWr: '0' },
+  JALR: { RegWrite: '1', RegDst: '1', ALUSrc: '0', ALUOp: '00', MemRead: '0', MemWrite: '0', MemToReg: '0', PCSrc: '11', FlagWr: '0' },
   CMP: { RegWrite: '0', RegDst: 'X', ALUSrc: '0', ALUOp: '01', MemRead: '0', MemWrite: '0', MemToReg: 'X', PCSrc: '00', FlagWr: '1' },
 };
 
 export const TIPOS = {
-  R: 'Tipo R (ADD, SUB…)', I: 'Tipo I aritmético (ADDI…)', LDW: 'LOAD (LDW)', STW: 'STORE (STW)', B: 'Salto condicional (Bcc)', CMP: 'CMP / CMPI',
+  R: 'Tipo R (ADD, SUB…)', I: 'Tipo I aritmético (ADDI…)', LDW: 'LOAD (LDW)', STW: 'STORE (STW)',
+  B: 'Salto condicional (Bcc)', J: 'Salto incondicional (J)', JAL: 'Llamada a subrutina (JAL)',
+  JR: 'Salto por registro (JR / RET)', JALR: 'Llamada por registro (JALR)', CMP: 'CMP / CMPI',
 };
 
 export function senalesDe(instr) {

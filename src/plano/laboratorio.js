@@ -7,7 +7,7 @@ import { crearCamara } from './camara.js';
 import { recorrido, valorDeCable, PRESETS, FASES, n, u } from './recorridos.js';
 import { LIENZO, TIPOS_DE_CABLE, bloque, cable } from './modelo.js';
 import { leyenda } from './piezas.js';
-import { ensamblar } from '../arch32/isa.js';
+import { ensamblar, tieneRecorrido } from '../arch32/isa.js';
 import { crearEstado, clonarEstado, ejecutar } from '../arch32/ciclo.js';
 import { SENALES, DESCRIPCION_SENAL } from '../arch32/control.js';
 import { operacion, bitsSel } from '../arch32/alu.js';
@@ -268,6 +268,12 @@ function montarRecorrer(ctx) {
     const r = ensamblar(texto);
     if (!r.ok) {
       error.textContent = r.error;
+      input.setAttribute('aria-invalid', 'true');
+      if (!st.instr) cargar(PRESETS[0].texto, { estado: PRESETS[0].estado, preset: PRESETS[0].id, silencioso });
+      return false;
+    }
+    if (!tieneRecorrido(r.instr.mnem)) {
+      error.textContent = `${r.instr.mnem} se puede ensamblar y codificar en el TP 5, pero todavía no tiene recorrido en el plano.`;
       input.setAttribute('aria-invalid', 'true');
       if (!st.instr) cargar(PRESETS[0].texto, { estado: PRESETS[0].estado, preset: PRESETS[0].id, silencioso });
       return false;

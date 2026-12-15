@@ -12,6 +12,10 @@ const EJEMPLO_DE_TIPO = {
   LDW: { formato: 'M', ruta: '#/plano/ldw', texto: 'LDW R9, [R0+#24000]' },
   STW: { formato: 'M', ruta: '#/plano/stw', texto: 'STW R10, [R1+#32000]' },
   B: { formato: 'B', ruta: '#/plano/beq', texto: 'BEQ #3' },
+  J: { formato: 'J', ruta: '#/plano/jal', texto: 'J #4' },
+  JAL: { formato: 'J', ruta: '#/plano/jal', texto: 'JAL #4' },
+  JR: { formato: 'Rj', ruta: '#/plano/ret', texto: 'RET' },
+  JALR: { formato: 'Rj', ruta: '#/plano/ret', texto: 'JALR R15, R1' },
   CMP: { formato: 'R', ruta: '#/plano/cmp', texto: 'CMP R4, R6' },
 };
 
@@ -52,7 +56,7 @@ function secciones() {
           const fila = senalesDe({ tipo, formato: ej.formato });
           return h('tr', {}, h('th', { scope: 'row' }, nombre), columnas.map((c) => h('td', { class: 'mono' }, fila[c])), h('td', {}, h('a', { href: ej.ruta, class: 'chip-boton' }, h('code', {}, ej.texto))));
         })))),
-      nota('X: no importa. ALUOp se muestra con los 2 bits del nivel 3 (00 suma, 01 resta, 10 según funct5); la tabla del TP lo escribe como ADD, SUB o func5. En J/JAL y JR/RET el plano todavía no tiene recorrido.'),
+      nota('X: no importa. ALUOp se muestra con los 2 bits del nivel 3 (00 suma, 01 resta, 10 según funct5); la tabla del TP lo escribe como ADD, SUB o func5.'),
       confusion('X no es lo mismo que 0',
         r('En STW, MemToReg = X porque RegWrite = 0: no se escribe ningún registro, así que da igual qué deje pasar el MUX WD. Si fuera 0 o 1, el resultado sería el mismo.'))),
 

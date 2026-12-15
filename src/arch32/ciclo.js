@@ -27,14 +27,15 @@ export function ejecutar(instr, antes) {
   const pc4 = (pc + 4) >>> 0;
   const leer = (r) => (r === 0 ? 0 : antes.regs[r]);
 
-  const imm32 = instr.formato === 'R' ? null : instr.imm >>> 0;
-  const ra = instr.formato === 'B' ? null : instr.rs1;
+  const imm32 = ['R', 'S'].includes(instr.formato) ? null : instr.imm >>> 0;
+  const ra = ['B', 'J', 'U', 'SYS'].includes(instr.formato) ? null : instr.rs1;
   const rb = instr.formato === 'R' ? instr.rs2 : instr.mnem === 'STW' ? instr.rd : null;
   const a = ra === null ? null : leer(ra);
   const bReg = rb === null ? null : leer(rb);
   const b = senales.ALUSrc === '1' ? imm32 : bReg;
   const aluSel = controlAlu(senales.ALUOp, instr.funct5);
-  const alu = instr.tipo === 'B' ? null : operar(aluSel, a, b ?? 0);
+  const usaAlu = ['R', 'I', 'LDW', 'STW', 'CMP'].includes(instr.tipo);
+  const alu = usaAlu ? operar(aluSel, a ?? 0, b ?? 0) : null;
 
   let dir = null;
   let datoLeido = null;
@@ -48,6 +49,8 @@ export function ejecutar(instr, antes) {
     wd = datoLeido;
   } else if (instr.tipo === 'R' || instr.tipo === 'I') {
     wd = alu.f;
+  } else if (instr.tipo === 'JAL' || instr.tipo === 'JALR') {
+    wd = pc4;
   }
   if (instr.tipo === 'STW') despues.mem.set(dir, bReg);
 
@@ -64,6 +67,14 @@ export function ejecutar(instr, antes) {
     destino = (pc4 + instr.imm * 4) >>> 0;
     salta = cumpleCondicion(instr.mnem, antes.flags);
     if (salta) pcNuevo = destino;
+  } else if (instr.tipo === 'J' || instr.tipo === 'JAL') {
+    destino = (pc4 + instr.imm * 4) >>> 0;
+    salta = true;
+    pcNuevo = destino;
+  } else if (instr.tipo === 'JR' || instr.tipo === 'JALR') {
+    destino = (a + instr.imm * 4) >>> 0;
+    salta = true;
+    pcNuevo = destino;
   }
   despues.pc = pcNuevo;
 

@@ -22,6 +22,8 @@ export const PRESETS = [
   { id: 'subi', texto: 'SUBI R5, R9, #1600', titulo: 'Restar un inmediato', origen: 'TP 8, ejercicio 12, con #1600 porque #16000 no entra en imm13', estado: { pc: 8012, regs: { 9: 2000 } } },
   { id: 'cmp', texto: 'CMP R4, R6', titulo: 'Comparar', origen: 'Deja Z = 1 para el salto', estado: { pc: 8016, regs: { 4: 42, 6: 42 } } },
   { id: 'beq', texto: 'BEQ #3', titulo: 'Salto condicional', origen: 'TP 8, ejercicio 13, con Z = 1', estado: { pc: 8020, flags: { z: 1 } } },
+  { id: 'jal', texto: 'JAL #4', titulo: 'Llamada a subrutina', origen: 'Salto incondicional con enlace en LR (R15)', estado: { pc: 8024 } },
+  { id: 'ret', texto: 'RET', titulo: 'Retorno de subrutina', origen: 'Salto por registro: vuelve a la dirección en R15 (LR)', estado: { pc: 8040, regs: { 15: 8028 } } },
 ];
 
 export const n = (v) => `#${menos(v | 0)}`;
@@ -43,6 +45,10 @@ function queEs(t) {
     case 'STW': return 'STW: guardar una palabra en memoria';
     case 'CMP': return `${instr.mnem}: comparar sin guardar el resultado`;
     case 'B': return `un salto condicional (${instr.mnem}: salta si ${CONDICION[instr.mnem]})`;
+    case 'J': return 'un salto incondicional (J)';
+    case 'JAL': return `una llamada a subrutina (JAL: salta y guarda PC + 4 en ${r(instr.rd)})`;
+    case 'JR': return instr.mnem === 'RET' ? 'un retorno de subrutina (RET: salta a R15 / LR)' : `un salto por registro (JR ${r(instr.rs1)})`;
+    case 'JALR': return `una llamada por registro (JALR: salta a ${r(instr.rs1)} y guarda PC + 4 en ${r(instr.rd)})`;
     default: return instr.mnem;
   }
 }
@@ -84,6 +90,14 @@ export function recorrido(t) {
       texto: `En el formato B, los bits [25:22] no son un registro: son cond = ${campos.cond.bits}, que para la UC significa ${instr.mnem} (salta si ${CONDICION[instr.mnem]}). Un salto no lee registros ni escribe en el banco.`,
       bloques: ['uc', 'imem'], ir: true, senales: true,
     });
+  } else if (instr.tipo === 'J' || instr.tipo === 'JAL') {
+    if (instr.tipo === 'J') {
+      paso({
+        fase: 'ID', clave: 'salto-incond', titulo: 'Un salto directo no lee operandos',
+        texto: 'J no lee registros fuente ni escribe en el banco: solo usa el desplazamiento off22 de la propia instrucción.',
+        bloques: ['uc', 'imem'], ir: true, senales: true,
+      });
+    }
   } else {
     const leidos = [t.ra, t.rb].filter((x) => x !== null);
     const cables = ['f-rs1', 'bank-a'];
@@ -99,6 +113,9 @@ export function recorrido(t) {
       texto = `Se leen dos registros: la base Rb = ${r(t.ra)} por RA (sale ${n(t.a)} por A) y Rx = ${r(t.rb)}, el dato a guardar, por el puerto B (sale ${n(t.bReg)}). El dibujo del nivel 3 no muestra cómo llega el campo Rx al puerto RB: tomalo como dado.`;
     } else if (instr.tipo === 'LDW') {
       texto = `El campo Rb = ${r(t.ra)} es la base: va al puerto RA y el banco entrega ${n(t.a)} por A.`;
+    } else if (instr.formato === 'Rj') {
+      valores['bank-a'] = u(t.a);
+      texto = `${instr.mnem === 'RET' ? 'RET lee R15 (LR)' : `Rs = ${r(t.ra)} va al puerto RA`}: el banco entrega la dirección destino ${u(t.a)} por A.`;
     } else {
       texto = `Rs1 = ${r(t.ra)} va al puerto RA y el banco entrega ${n(t.a)} por A. El segundo operando no es un registro: lo trae la propia instrucción.`;
     }
@@ -114,7 +131,7 @@ export function recorrido(t) {
     });
   }
 
-  if (instr.formato !== 'R') {
+  if (instr.formato !== 'R' && !(instr.formato === 'Rj' && instr.imm === 0)) {
     const nombre = NOMBRE_INMEDIATO[instr.formato];
     const negativo = instr.imm < 0;
     paso({
@@ -124,44 +141,73 @@ export function recorrido(t) {
     });
   }
 
-  if (instr.tipo === 'B') {
-    const bytes = instr.imm * 4;
-    paso({
-      fase: 'EX', clave: 'sl2', titulo: 'Shift Left 2 pasa de palabras a bytes',
-      texto: `El salto está escrito en palabras (${n(instr.imm)}) pero el PC cuenta bytes. Shift Left 2 corre el valor 2 bits a la izquierda, o sea lo multiplica por 4: ${n(bytes)} bytes.`,
-      bloques: ['ext', 'sl2', 'pcnext'], cables: ['ext-sl2', 'sl2-pcnext'], valores: { 'sl2-pcnext': n(bytes) },
-    });
-    paso({
-      fase: 'EX', clave: 'salto', titulo: '¿Hasta dónde salta?',
-      texto: `PC Siguiente suma el desplazamiento a PC + 4: ${u(t.pc4)} + ${n(bytes)} = ${u(t.destino)}.`,
-      bloques: ['pcnext'], cables: ['sl2-pcnext', 'pc-pcnext'], valores: { 'sl2-pcnext': n(bytes), 'pc-pcnext': u(t.pc) },
-      pregunta: {
-        texto: `El salto está en ${u(t.pc)} y desplaza ${n(instr.imm)} palabras. Si se cumple la condición, ¿a qué dirección va?`,
-        opciones: [
-          { texto: u(t.destino), correcta: true, por: `Se suma a PC + 4 (${u(t.pc4)}) el desplazamiento en bytes (${n(bytes)}).` },
-          { texto: u(t.pc + bytes), correcta: false, por: 'Falta el + 4: el desplazamiento se cuenta desde la instrucción siguiente.' },
-          { texto: u(t.pc4 + instr.imm), correcta: false, por: 'Falta pasar a bytes: Shift Left 2 multiplica el desplazamiento por 4.' },
-        ],
-      },
-    });
-    const { z } = t.flagsAntes;
-    paso({
-      fase: 'EX', clave: 'flags', titulo: 'PC Siguiente mira las banderas',
-      texto: `Llega Z = ${z}, que dejó una comparación anterior. ${instr.mnem} salta si ${CONDICION[instr.mnem]}: ${t.salta ? 'la condición se cumple, salta.' : 'la condición no se cumple, sigue en secuencia.'} La tabla de la cátedra marca ALUOp = 01 (resta) para los saltos; en este dibujo la decisión se toma con las banderas que llegan a PC Siguiente.`,
-      bloques: ['pcnext'], cables: ['alu-flags', 'c-pcsrc'],
-      valores: { 'alu-flags': `N${t.flagsAntes.n} Z${z} C${t.flagsAntes.c} V${t.flagsAntes.v}`, 'c-pcsrc': s.PCSrc }, senales: ['PCSrc'],
-    });
+  if (['B', 'J', 'JAL', 'JR', 'JALR'].includes(instr.tipo)) {
+    if (instr.tipo === 'JR' || instr.tipo === 'JALR') {
+      paso({
+        fase: 'EX', clave: 'salto', titulo: 'El salto por registro toma el valor del banco',
+        texto: `Con PCSrc = 11, PC Siguiente toma la dirección que salió del banco (${u(t.a)})${instr.imm !== 0 ? ` más ${n(instr.imm * 4)} bytes` : ''}: el destino es ${u(t.destino)}.`,
+        bloques: ['bank', 'pcnext'], cables: ['bank-a', 'c-pcsrc'],
+        valores: { 'bank-a': u(t.a), 'c-pcsrc': s.PCSrc }, senales: ['PCSrc'],
+      });
+    } else {
+      const bytes = instr.imm * 4;
+      paso({
+        fase: 'EX', clave: 'sl2', titulo: 'Shift Left 2 pasa de palabras a bytes',
+        texto: `El salto está escrito en palabras (${n(instr.imm)}) pero el PC cuenta bytes. Shift Left 2 corre el valor 2 bits a la izquierda, o sea lo multiplica por 4: ${n(bytes)} bytes.`,
+        bloques: ['ext', 'sl2', 'pcnext'], cables: ['ext-sl2', 'sl2-pcnext'], valores: { 'sl2-pcnext': n(bytes) },
+      });
+      if (instr.tipo === 'B') {
+        paso({
+          fase: 'EX', clave: 'salto', titulo: '¿Hasta dónde salta?',
+          texto: `PC Siguiente suma el desplazamiento a PC + 4: ${u(t.pc4)} + ${n(bytes)} = ${u(t.destino)}.`,
+          bloques: ['pcnext'], cables: ['sl2-pcnext', 'pc-pcnext'], valores: { 'sl2-pcnext': n(bytes), 'pc-pcnext': u(t.pc) },
+          pregunta: {
+            texto: `El salto está en ${u(t.pc)} y desplaza ${n(instr.imm)} palabras. Si se cumple la condición, ¿a qué dirección va?`,
+            opciones: [
+              { texto: u(t.destino), correcta: true, por: `Se suma a PC + 4 (${u(t.pc4)}) el desplazamiento en bytes (${n(bytes)}).` },
+              { texto: u(t.pc + bytes), correcta: false, por: 'Falta el + 4: el desplazamiento se cuenta desde la instrucción siguiente.' },
+              { texto: u(t.pc4 + instr.imm), correcta: false, por: 'Falta pasar a bytes: Shift Left 2 multiplica el desplazamiento por 4.' },
+            ],
+          },
+        });
+        const { z } = t.flagsAntes;
+        paso({
+          fase: 'EX', clave: 'flags', titulo: 'PC Siguiente mira las banderas',
+          texto: `Llega Z = ${z}, que dejó una comparación anterior. ${instr.mnem} salta si ${CONDICION[instr.mnem]}: ${t.salta ? 'la condición se cumple, salta.' : 'la condición no se cumple, sigue en secuencia.'} La tabla de la cátedra marca ALUOp = 01 (resta) para los saltos; en este dibujo la decisión se toma con las banderas que llegan a PC Siguiente.`,
+          bloques: ['pcnext'], cables: ['alu-flags', 'c-pcsrc'],
+          valores: { 'alu-flags': `N${t.flagsAntes.n} Z${z} C${t.flagsAntes.c} V${t.flagsAntes.v}`, 'c-pcsrc': s.PCSrc }, senales: ['PCSrc'],
+        });
+      } else {
+        paso({
+          fase: 'EX', clave: 'salto', titulo: 'Salto incondicional al destino',
+          texto: `Con PCSrc = 10, PC Siguiente no mira las banderas: suma ${u(t.pc4)} + ${n(bytes)} = ${u(t.destino)} y salta siempre.`,
+          bloques: ['pcnext'], cables: ['sl2-pcnext', 'pc-pcnext', 'c-pcsrc'],
+          valores: { 'sl2-pcnext': n(bytes), 'pc-pcnext': u(t.pc), 'c-pcsrc': s.PCSrc }, senales: ['PCSrc'],
+        });
+      }
+    }
     paso({
       fase: 'MEM', clave: 'mem', titulo: 'Un salto no usa la memoria de datos',
       texto: 'MemRead = 0 y MemWrite = 0: la memoria de datos no hace nada en este ciclo.',
       bloques: ['dmem'], apagados: ['c-memread', 'c-memwrite'], valores: { 'c-memread': '0', 'c-memwrite': '0' },
     });
-    paso({
-      fase: 'WB', clave: 'fin', titulo: 'El PC toma el nuevo valor',
-      texto: `RegWrite = 0: no se escribe ningún registro. Con PCSrc = 01 el PC toma ${u(t.pcNuevo)}${t.salta ? ', el destino del salto.' : ', PC + 4, porque no se cumplió la condición.'}`,
-      bloques: ['pcnext', 'pc'], cables: ['pcnext-pc', 'c-pcsrc'], apagados: ['c-regwrite'],
-      valores: { 'pcnext-pc': u(t.pcNuevo), 'c-pcsrc': s.PCSrc, 'c-regwrite': '0' }, despues: true,
-    });
+    if (escribe) {
+      paso({
+        fase: 'WB', clave: 'fin', titulo: 'Se guarda el enlace y salta el PC',
+        texto: `RegWrite = 1: guarda la dirección de retorno ${u(t.wd)} (PC + 4) en ${r(instr.rd)} para poder volver después. Con PCSrc = ${s.PCSrc}, el PC toma ${u(t.pcNuevo)}.`,
+        bloques: ['bank', 'pcnext', 'pc'], cables: ['c-regwrite', 'pcnext-pc', 'c-pcsrc'],
+        valores: { 'c-regwrite': '1', 'pcnext-pc': u(t.pcNuevo), 'c-pcsrc': s.PCSrc }, senales: ['RegWrite', 'PCSrc'], despues: true, escrito: instr.rd,
+      });
+    } else {
+      paso({
+        fase: 'WB', clave: 'fin', titulo: 'El PC toma el nuevo valor',
+        texto: instr.tipo === 'B'
+          ? `RegWrite = 0: no se escribe ningún registro. Con PCSrc = 01 el PC toma ${u(t.pcNuevo)}${t.salta ? ', el destino del salto.' : ', PC + 4, porque no se cumplió la condición.'}`
+          : `RegWrite = 0: no se escribe ningún registro. Con PCSrc = ${s.PCSrc} el PC toma ${u(t.pcNuevo)}.`,
+        bloques: ['pcnext', 'pc'], cables: ['pcnext-pc', 'c-pcsrc'], apagados: ['c-regwrite'],
+        valores: { 'pcnext-pc': u(t.pcNuevo), 'c-pcsrc': s.PCSrc, 'c-regwrite': '0' }, despues: true,
+      });
+    }
     return terminar(pasos, t);
   }
 
