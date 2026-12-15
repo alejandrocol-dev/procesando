@@ -62,7 +62,12 @@ export const UNIDADES = [
     detalle: 'La memoria y los registros de ARCH-32, el ciclo de instrucción, el conjunto de instrucciones, los formatos y el código máquina.',
     objetivos: ['Explicar el ciclo de búsqueda y ejecución.', 'Describir la arquitectura de programación ARCH-32 y clasificar sus instrucciones.', 'Convertir instrucciones entre ensamblador y binario de 32 bits.', 'Escribir programas y describir el ensamblador de dos pasadas.'],
     bibliografia: [hasbani('1 y 4'), 'Material del aula virtual de la cátedra'],
-    problemas: [['1 a 5 y 7', 'RISC, memoria, registros y PSR', 'arquitectura'], ['6 y 8', 'Ciclo de búsqueda y ejecución, categorías de instrucciones', 'instrucciones'], ['9 a 11', 'Ensamblador, formatos y código máquina', 'formatos']],
+    problemas: [
+      ['1 a 5 y 7', 'RISC, memoria, registros y PSR', 'arquitectura'],
+      ['6 y 8', 'Ciclo de búsqueda y ejecución, categorías de instrucciones', 'instrucciones'],
+      ['9 a 11', 'Ensamblador, formatos y código máquina', 'formatos'],
+      ['12 a 16', 'Directivas, tabla de símbolos, dos pasadas y programas en ensamblador', 'formatos'],
+    ],
     lecciones: tp5,
   },
   {

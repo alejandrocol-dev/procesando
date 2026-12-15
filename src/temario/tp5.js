@@ -39,6 +39,110 @@ function codificador() {
     salida);
 }
 
+const PASOS_DOS_PASADAS = [
+  {
+    pasada: 1, linea: 0, titulo: 'Pasada 1 · Inicio en .org 0x00000800',
+    texto: 'El contador de posición (LC) arranca en 0x00000800. La tabla de símbolos todavía está vacía.',
+    simbolos: [], salida: {},
+  },
+  {
+    pasada: 1, linea: 1, titulo: 'Pasada 1 · LDW R1, [R0 + #x]',
+    texto: 'La instrucción ocupa 4 bytes (va en 0x00000800, LC pasa a 0x00000804). Todavía no sabemos dónde está x: es una referencia hacia adelante.',
+    simbolos: [], salida: { 1: 'pendiente (#x)' },
+  },
+  {
+    pasada: 1, linea: 2, titulo: 'Pasada 1 · LDW R2, [R0 + #y]',
+    texto: 'Va en 0x00000804 y LC pasa a 0x00000808. #y también queda pendiente.',
+    simbolos: [], salida: { 1: 'pendiente (#x)', 2: 'pendiente (#y)' },
+  },
+  {
+    pasada: 1, linea: 3, titulo: 'Pasada 1 · ADD R3, R1, R2',
+    texto: 'Va en 0x00000808 y LC pasa a 0x0000080C. No usa etiquetas.',
+    simbolos: [], salida: { 1: 'pendiente (#x)', 2: 'pendiente (#y)', 3: 'lista (sin etiquetas)' },
+  },
+  {
+    pasada: 1, linea: 4, titulo: 'Pasada 1 · STW R3, [R0 + #z]',
+    texto: 'Va en 0x0000080C y LC pasa a 0x00000810. #z queda pendiente.',
+    simbolos: [], salida: { 1: 'pendiente (#x)', 2: 'pendiente (#y)', 3: 'lista (sin etiquetas)', 4: 'pendiente (#z)' },
+  },
+  {
+    pasada: 1, linea: 5, titulo: 'Pasada 1 · HALT',
+    texto: 'Va en 0x00000810 y LC pasa a 0x00000814.',
+    simbolos: [], salida: { 1: 'pendiente (#x)', 2: 'pendiente (#y)', 3: 'lista (sin etiquetas)', 4: 'pendiente (#z)', 5: 'lista (0xFC000001)' },
+  },
+  {
+    pasada: 1, linea: 6, titulo: 'Pasada 1 · Aparece la etiqueta x',
+    texto: 'Se anota x = 0x00000814 en la tabla de símbolos. .word 25 reserva 4 bytes y LC pasa a 0x00000818.',
+    simbolos: [['x', '0x00000814']], salida: { 1: 'pendiente (#x)', 2: 'pendiente (#y)', 3: 'lista (sin etiquetas)', 4: 'pendiente (#z)', 5: 'lista (0xFC000001)', 6: '0x00000019 (25)' },
+  },
+  {
+    pasada: 1, linea: 7, titulo: 'Pasada 1 · Aparecen y y z',
+    texto: 'Se anotan y = 0x00000818 y z = 0x0000081C. Termina la primera pasada con la tabla de símbolos completa.',
+    simbolos: [['x', '0x00000814'], ['y', '0x00000818'], ['z', '0x0000081C']],
+    salida: { 1: 'pendiente (#x)', 2: 'pendiente (#y)', 3: 'lista (sin etiquetas)', 4: 'pendiente (#z)', 5: 'lista (0xFC000001)', 6: '0x00000019 (25)', 7: '0x00000011 (17)', 8: '0x00000000 (0)' },
+  },
+  {
+    pasada: 2, linea: 1, titulo: 'Pasada 2 · Resuelve #x = 0x0814 (2068)',
+    texto: 'Vuelve al principio con la tabla armada: reemplaza #x por 2068 y codifica LDW R1, [R0 + #2068] en 0x08400814.',
+    simbolos: [['x', '0x00000814'], ['y', '0x00000818'], ['z', '0x0000081C']],
+    salida: { 1: '0x08400814', 2: 'pendiente (#y)', 3: 'lista (sin etiquetas)', 4: 'pendiente (#z)', 5: '0xFC000001', 6: '0x00000019', 7: '0x00000011', 8: '0x00000000' },
+  },
+  {
+    pasada: 2, linea: 2, titulo: 'Pasada 2 · Resuelve #y = 0x0818 (2072)',
+    texto: 'Reemplaza #y por 2072 y codifica LDW R2, [R0 + #2072] en 0x08800818. ADD ya se codifica en 0x00C48000.',
+    simbolos: [['x', '0x00000814'], ['y', '0x00000818'], ['z', '0x0000081C']],
+    salida: { 1: '0x08400814', 2: '0x08800818', 3: '0x00C48000', 4: 'pendiente (#z)', 5: '0xFC000001', 6: '0x00000019', 7: '0x00000011', 8: '0x00000000' },
+  },
+  {
+    pasada: 2, linea: 4, titulo: 'Pasada 2 · Resuelve #z = 0x081C (2076)',
+    texto: 'Reemplaza #z por 2076 y codifica STW R3, [R0 + #2076] en 0x0CC0081C. El programa queda completo en código máquina.',
+    simbolos: [['x', '0x00000814'], ['y', '0x00000818'], ['z', '0x0000081C']],
+    salida: { 1: '0x08400814', 2: '0x08800818', 3: '0x00C48000', 4: '0x0CC0081C', 5: '0xFC000001', 6: '0x00000019', 7: '0x00000011', 8: '0x00000000' },
+  },
+];
+
+const LINEAS_EJ16 = [
+  ['-', '.org 0x00000800'],
+  ['0x0800', 'LDW R1, [R0 + #x]'],
+  ['0x0804', 'LDW R2, [R0 + #y]'],
+  ['0x0808', 'ADD R3, R1, R2'],
+  ['0x080C', 'STW R3, [R0 + #z]'],
+  ['0x0810', 'HALT'],
+  ['0x0814', 'x: .word 25'],
+  ['0x0818', 'y: .word 17'],
+  ['0x081C', 'z: .word 0'],
+];
+
+function ensambladorDosPasadas() {
+  let idx = 0;
+  const cuerpo = h('div', { class: 'dos-pasadas-cuerpo' });
+  const btnAnt = h('button', { type: 'button', class: 'boton secundario', onclick: () => { if (idx > 0) { idx -= 1; pintar(); } } }, 'Anterior');
+  const btnSig = h('button', { type: 'button', class: 'boton', onclick: () => { if (idx < PASOS_DOS_PASADAS.length - 1) { idx += 1; pintar(); } } }, 'Siguiente');
+  const btnReset = h('button', { type: 'button', class: 'boton secundario', onclick: () => { idx = 0; pintar(); } }, 'Reiniciar');
+  const estado = h('span', { class: 'mono' });
+
+  const pintar = () => {
+    const p = PASOS_DOS_PASADAS[idx];
+    btnAnt.disabled = idx === 0;
+    btnSig.disabled = idx === PASOS_DOS_PASADAS.length - 1;
+    estado.textContent = `Paso ${idx + 1} de ${PASOS_DOS_PASADAS.length}`;
+    vaciar(cuerpo,
+      h('p', { class: 'clave-titulo' }, p.titulo),
+      h('p', {}, p.texto),
+      tabla(['Dir.', 'Fuente', 'Salida'], LINEAS_EJ16.map(([dir, src], i) => [
+        h('code', {}, dir),
+        h('code', {}, i === p.linea ? `▶ ${src}` : src),
+        h('code', {}, p.salida[i] ?? '-'),
+      ])),
+      tabla(['Símbolo', 'Dirección'], p.simbolos.length ? p.simbolos.map(([s, d]) => [h('code', {}, s), h('code', {}, d)]) : [['(vacía)', '-']], { titulo: 'Tabla de símbolos' }));
+  };
+  pintar();
+  return h('div', { class: 'widget' },
+    h('p', { class: 'widget-titulo' }, 'Simulador paso a paso: ensamblado en dos pasadas (ej. 16)'),
+    h('div', { class: 'chips' }, btnAnt, btnSig, btnReset, estado),
+    cuerpo);
+}
+
 function secciones() {
   return [
     seccion('vision', 'ARCH-32 en una frase',
@@ -129,6 +233,7 @@ function secciones() {
       r('Las directivas (pseudo-operaciones) no generan código ejecutable: reservan e inicializan datos (.word), organizan el programa en secciones o le indican al ensamblador dónde empieza (.org).'),
       r('El ensamblado en dos pasadas resuelve las referencias hacia adelante, cuando una instrucción usa una etiqueta definida más abajo. En la primera pasada se arma la tabla de símbolos (cada etiqueta con su dirección); en la segunda se genera el binario usando esa tabla.'),
       codigo('.org 0x00000800\nLDW R1, [R0 + #x]\nLDW R2, [R0 + #y]\nADD R3, R1, R2\nSTW R3, [R0 + #z]\nHALT\nx: .word 25\ny: .word 17\nz: .word 0'),
+      ensambladorDosPasadas(),
       nota('Es el programa del ejercicio 16. En la primera pasada, x, y y z todavía no tienen dirección cuando aparecen en las LDW: por eso hacen falta dos.')),
 
     seccion('practica', 'Para el TP: lo que conviene mirar dos veces',
