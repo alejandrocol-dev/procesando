@@ -126,8 +126,19 @@ const MACHETE = [
       ['Negación', 'A + A̅ = 1', 'A · A̅ = 0'],
       ['Anulación', 'A + 1 = 1', 'A · 0 = 0'],
       ['Idempotencia', 'A + A = A', 'A · A = A'],
+      ['Distributiva', 'A + B·C = (A + B)·(A + C)', 'A·(B + C) = A·B + A·C'],
+      ['Absorción', 'A + A·B = A', 'A·(A + B) = A'],
       ['De Morgan', '(A + B)̅ = A̅ · B̅', '(A · B)̅ = A̅ + B̅'],
     ], { clase: 'mono' }), h('p', { class: 'machete-pie' }, 'Suma de productos: un término por cada 1 de la tabla. Karnaugh: grupos de 1, 2, 4, 8… potencias de 2, lo más grandes posible, y el mapa da la vuelta por los bordes.')),
+    bloque('Compuertas lógicas', tabla(['Compuerta', 'Función', 'Salida en 1 cuando…'], [
+      ['AND', 'A · B', 'todas las entradas valen 1'],
+      ['OR', 'A + B', 'al menos una entrada vale 1'],
+      ['NOT', 'A̅', 'la entrada vale 0'],
+      ['NAND', '(A · B)̅', 'al menos una entrada vale 0'],
+      ['NOR', '(A + B)̅', 'todas las entradas valen 0'],
+      ['XOR', 'A ⊕ B', 'cantidad impar de entradas en 1'],
+      ['XNOR', '(A ⊕ B)̅', 'cantidad par de entradas en 1'],
+    ])),
   ]],
   ['2', 'El programa almacenado', () => [
     bloque('Registros de la IAS', tabla(['Registro', 'Bits', 'Qué guarda'], [
@@ -195,6 +206,13 @@ const MACHETE = [
       ['Programada', 'Consulta el estado en un bucle: espera activa'],
       ['Por interrupciones', 'Hace otra cosa y atiende cuando le avisan'],
       ['DMA', 'Programa la transferencia; el módulo mueve los datos y le roba ciclos al bus'],
+    ])),
+    bloque('Discos magnéticos', tabla(['Concepto', 'Fórmula o idea'], [
+      ['Capacidad', 'C = N × S × T × P (bytes/sector × sectores/pista × pistas/cara × caras)'],
+      ['Búsqueda (seek)', 'Tiempo que tarda el brazo en ubicar el cabezal sobre la pista'],
+      ['Latencia rotacional', 'Media vuelta promedio: 1 / (2 × RPM / 60)'],
+      ['Transferencia', 'Bytes a transferir ÷ velocidad de transferencia'],
+      ['Tiempo de acceso', 'búsqueda + latencia rotacional + transferencia'],
     ])),
     bloque('RAID', tabla(['Nivel', 'Qué hace'], [
       ['0', 'Reparte los datos (striping): más velocidad, sin redundancia'],
